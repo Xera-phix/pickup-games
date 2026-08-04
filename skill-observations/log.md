@@ -1,0 +1,166 @@
+# Skill Observations
+
+### Observation 1: Validate host integration separately from skill content
+
+**Status:** OPEN
+**Date:** 2026-08-01
+**Session context:** Migrating Claude Code plugins and skills into GitHub Copilot personal customizations.
+**Skill:** New skill candidate: cross-host-skill-migration
+**Type:** open-source
+**Phase/Area:** Installation and verification
+
+**Issue:** Valid `SKILL.md` bundles transferred cleanly, but Claude plugin caches, lifecycle hooks, tool names, install paths, and a published remote MCP endpoint did not transfer automatically. Structural validation alone would have left apparently installed but nonfunctional integrations.
+
+**Suggested improvement:** Use a migration workflow that inventories self-contained skill content separately from plugin runtimes, maps host-specific tools and paths through a compatibility instruction, probes every MCP transport at its actual protocol boundary, and removes dead integrations rather than leaving misleading configuration.
+
+**Principle:** Cross-host agent customization requires two independent checks: validate the declarative skill bundle, then validate every runtime integration in the destination host.
+
+### Observation 2: Verify documented environment switches at the consumer
+
+**Status:** OPEN
+**Date:** 2026-08-02
+**Session context:** Adding persistence, deployment assets, and setup documentation from an existing implementation plan.
+**Skill:** executing-plans
+**Type:** open-source
+**Phase/Area:** Documentation and configuration verification
+
+**Issue:** An approved spec described an environment variable as an active runtime switch, but the implementation selected the mode through a different variable. Copying the spec into deployment documentation would have produced a plausible but ineffective instruction.
+
+**Suggested improvement:** Before documenting any environment variable from a plan, locate its runtime consumer and classify it as active, reserved, or missing. Document current behavior explicitly and route missing implementation back to scope rather than implying the switch works.
+
+**Principle:** Configuration documentation is executable guidance; verify every named switch at the code path that consumes it.
+
+### Observation 3: Verify motion-library test boundaries before component adoption
+
+**Status:** OPEN
+**Date:** 2026-08-02
+**Session context:** Adding cross-platform press and navigation motion to an Expo 57 application with Jest Expo.
+**Skill:** impeccable animate and test-driven-development
+**Type:** open-source
+**Phase/Area:** Frontend motion testing
+
+**Issue:** React Native Reanimated 4.5 loaded native Worklets during Jest evaluation, while its packaged mock still traversed Reanimated internals and omitted `useReducedMotion`. A component test could not reach real press behavior until animation mechanics were isolated at the test boundary.
+
+**Suggested improvement:** Before adopting a motion primitive across shared controls, run one focused component test in the repository's actual Jest preset. If native initialization leaks through, install a narrow boundary mock that replaces only timing/worklet mechanics and keeps Pressable accessibility and event behavior real.
+
+**Principle:** Test animation semantics in-browser, but isolate native animation runtimes in unit tests so interaction behavior remains observable and portable.
+
+### Observation 4: Measure motion at the live event boundary
+
+**Status:** OPEN
+**Date:** 2026-08-03
+**Session context:** Verifying cross-platform press, tab, and route motion in an Expo application.
+**Skill:** impeccable animate and test-driven-development
+**Type:** open-source
+**Phase/Area:** Frontend motion verification
+
+**Issue:** Browser automation ran the inspected page as a hidden tab, which throttled animation frames and made valid timing animations appear frozen. Static transform samples could not distinguish frame throttling from a missing press handler, while the platform also introduced a separate 50 ms activation delay.
+
+**Suggested improvement:** Test press motion in a real browser by measuring elapsed time from pointer-down to the first transformed style mutation, release outside the target to avoid navigation, and test reduced motion as a separate branch. Use screenshots for layout, not as the primary timing oracle.
+
+**Principle:** Verify interaction motion at the event-to-render boundary with elapsed-time evidence; hidden-tab snapshots are not reliable timing tests.
+
+### Observation 5: Exercise receiver-sensitive browser APIs through their default path
+
+**Status:** OPEN
+**Date:** 2026-08-03
+**Session context:** Verifying premium loading states against delayed HTTP responses in an Expo web application.
+**Skill:** systematic-debugging and test-driven-development
+**Type:** open-source
+**Phase/Area:** Browser integration testing
+
+**Issue:** Injected Jest fetchers passed when called as an object method, but the default browser `fetch` failed with `Illegal invocation` because method access rebound its receiver from `window` to the API client. Demo mode and mock-only tests had bypassed the production path.
+
+**Suggested improvement:** Wrap receiver-sensitive browser globals at the injection boundary and include one regression that constructs the client with its default dependency while emulating the native receiver requirement. Exercise that default path during browser QA, even when demo mode is the normal local workflow.
+
+**Principle:** Dependency injection tests prove the contract of the substitute; one realistic default-path test must also prove the browser integration boundary.
+
+### Observation 6: Verify mutable identity across source and cache boundaries
+
+**Status:** OPEN
+**Date:** 2026-08-03
+**Session context:** Fixing profile renames that did not update previously hosted event cards and details.
+**Skill:** systematic-debugging and test-driven-development
+**Type:** open-source
+**Phase/Area:** Cross-layer state consistency
+
+**Issue:** The relational store joined events to current profile data, while the demo client copied host names into event snapshots and the UI retained those snapshots in a fresh query cache. Fixing only the source or only the cache could leave one navigation path stale.
+
+**Suggested improvement:** For mutable identity displayed through denormalized view models, trace the value through persistence, in-memory substitutes, and client caches. Write one user-visible regression that crosses those boundaries, then update the authoritative derivation and synchronously reconcile active caches.
+
+**Principle:** A mutable identity change is complete only when both future reads and already-cached views resolve to the new value.
+
+### Observation 7: Keep test modules outside file-based route roots
+
+**Status:** OPEN
+**Date:** 2026-08-03
+**Session context:** Adding authenticated viewer regressions to an Expo Router application with static web rendering.
+**Skill:** test-driven-development and systematic-debugging
+**Type:** open-source
+**Phase/Area:** Test placement and production bundling
+
+**Issue:** Jest suites under `src/app` passed in isolation, but Expo Router registered them as routes and imported Testing Library during server rendering. The browser test server returned HTTP 500 with `expect is not defined`, while unit tests gave no indication that test-only modules had entered the production route graph.
+
+**Suggested improvement:** In file-based routers, treat the route root as production-only. Place screen tests in a sibling test directory, then validate both the test suite and a static route export so test tooling cannot silently become a deployable route.
+
+**Principle:** A passing test does not prove test isolation; build the production route graph to verify test modules stay outside it.
+
+### Observation 8: Reconcile transitive versions when restoring a language target
+
+**Status:** OPEN
+**Date:** 2026-08-03
+**Session context:** Adding a maintained JWKS dependency to a Go 1.24 service.
+**Skill:** executing-plans and systematic-debugging
+**Type:** open-source
+**Phase/Area:** Dependency management
+
+**Issue:** Installing the latest top-level JWKS module raised the project's Go directive to 1.25. Downgrading only that module left its newer transitive `jwkset` and `x/time` versions selected, so the language target remained elevated despite the apparent downgrade.
+
+**Suggested improvement:** When a dependency changes the required language version, inspect candidate module manifests and pin the complete incompatible portion of the graph. Verify the resulting module directive and run the existing suite before writing feature code.
+
+**Principle:** Restoring a language target is a dependency-graph operation, not just a top-level version change.
+
+### Observation 9: Assert visibility when navigation retains route DOM
+
+**Status:** OPEN
+**Date:** 2026-08-03
+**Session context:** Adding browser coverage for Expo Router safety and account workflows.
+**Skill:** test-driven-development and systematic-debugging
+**Type:** open-source
+**Phase/Area:** Browser integration assertions
+
+**Issue:** An unblock workflow visibly removed a player row and rendered the empty state, but Playwright's `toHaveCount(0)` still found a hidden text node retained by the navigation DOM. The structural assertion misdiagnosed correct visible behavior as a cache race.
+
+**Suggested improvement:** For route stacks that retain inactive or transitioned DOM, assert the user-visible state with `not.toBeVisible()` plus a positive replacement-state assertion. Reserve node-count assertions for privacy or DOM-removal requirements where hidden content itself is the defect.
+
+**Principle:** Match browser assertions to the product contract: visibility proves what users can see, while DOM count proves structural removal.
+
+### Observation 10: Resolve immutable artifacts after publication
+
+**Status:** OPEN
+**Date:** 2026-08-03
+**Session context:** Auditing deployment and rollback documentation for a containerized release candidate.
+**Skill:** executing-plans and verification-before-completion
+**Type:** open-source
+**Phase/Area:** Release artifact verification
+
+**Issue:** A broad documentation review accepted a command that read `RepoDigests` from a locally built, unpushed image tag. That field may be empty until the image is published, leaving rollback instructions without a registry-resolvable immutable identifier.
+
+**Suggested improvement:** Validate artifact commands at each lifecycle boundary: build, publish, resolve the digest from the authoritative registry, then deploy and rollback by that digest. Treat a local image ID and a mutable tag as distinct from a registry digest.
+
+**Principle:** An immutable artifact identifier is deployable evidence only when the target delivery system can resolve it; verify rollback identifiers at the authoritative publication boundary.
+
+### Observation 11: Audit startup failure roots independently
+
+**Status:** OPEN
+**Date:** 2026-08-04
+**Session context:** Running accessibility and fail-closed release gates for a web-capable mobile app.
+**Skill:** verification-before-completion and test-driven-development
+**Type:** open-source
+**Phase/Area:** Environment-boundary accessibility verification
+
+**Issue:** An automated accessibility scan passed on the normal app route after a document title was added inside the ready branch, but a fresh production-mode probe found that the startup configuration-error branch still emitted an empty title.
+
+**Suggested improvement:** Include each root render mode in release verification, especially startup errors, maintenance states, and authentication gates. Assert both the visible failure contract and document-level metadata rather than extrapolating from the happy path.
+
+**Principle:** A root-level accessibility fix is complete only when every mutually exclusive startup branch owns the same required document metadata.

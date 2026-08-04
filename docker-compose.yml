@@ -1,0 +1,23 @@
+services:
+  api:
+    build:
+      context: ./services/api
+    environment:
+      API_ADDRESS: ":8080"
+      APP_ENV: "${APP_ENV:-development}"
+      ALLOW_DEMO_AUTH: "${ALLOW_DEMO_AUTH:-true}"
+      DATABASE_URL: "${DATABASE_URL:-}"
+      SUPABASE_URL: "${SUPABASE_URL:-}"
+      SUPABASE_JWT_AUDIENCE: "${SUPABASE_JWT_AUDIENCE:-authenticated}"
+      ALLOWED_ORIGINS: "${ALLOWED_ORIGINS:-http://localhost:8081}"
+      TRUSTED_PROXY_CIDRS: "${TRUSTED_PROXY_CIDRS:-}"
+    init: true
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/pickup-games-api", "healthcheck", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped

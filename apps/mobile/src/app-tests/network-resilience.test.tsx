@@ -1,0 +1,48 @@
+import { QueryClient } from '@tanstack/react-query';
+import { render, waitFor } from '@testing-library/react-native';
+
+import { queryKeys } from '@/api/cache';
+import { DemoApiClient } from '@/api/demoClient';
+import { AppProvider } from '@/api/provider';
+import GamesScreen from '@/app/(tabs)/index';
+import SettingsScreen from '@/app/(tabs)/settings';
+import { DiscoveryProvider } from '@/features/discovery/DiscoveryProvider';
+import { createTorontoEvents } from '@/fixtures/toronto';
+
+jest.mock('expo-router', () => ({
+  router: { push: jest.fn() },
+}));
+
+describe('network resilience', () => {
+  it('keeps cached games visible and offers retry after a refetch failure', async () => {
+    const client = new DemoApiClient();
+    jest.spyOn(client, 'listEvents').mockRejectedValue(new Error('The request took too long.'));
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    queryClient.setQueryData(queryKeys.events, createTorontoEvents(new Date('2026-08-03T16:00:00.000Z')));
+
+    const screen = await render(
+      <AppProvider client={client} queryClient={queryClient}>
+        <DiscoveryProvider>
+          <GamesScreen />
+        </DiscoveryProvider>
+      </AppProvider>,
+    );
+
+    await waitFor(() => expect(screen.getByText('Games may be out of date')).toBeTruthy());
+    expect(screen.getByText('Cascadia after work')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
+  });
+
+  it('labels unconfigured reminder channels unavailable and disables their controls', async () => {
+    const screen = await render(
+      <AppProvider client={new DemoApiClient()} queryClient={new QueryClient()}>
+        <SettingsScreen />
+      </AppProvider>,
+    );
+
+    await waitFor(() => expect(screen.getByText('Discovery radius')).toBeTruthy());
+    expect(screen.getAllByText('Unavailable in this beta')).toHaveLength(2);
+    expect(screen.getByLabelText('Push reminders').props.disabled).toBe(true);
+    expect(screen.getByLabelText('Weekly email').props.disabled).toBe(true);
+  });
+});
