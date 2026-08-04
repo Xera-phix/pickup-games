@@ -1,4 +1,3 @@
-import { QueryClient } from '@tanstack/react-query';
 import { render, waitFor } from '@testing-library/react-native';
 
 import { queryKeys } from '@/api/cache';
@@ -8,6 +7,7 @@ import GamesScreen from '@/app/(tabs)/index';
 import SettingsScreen from '@/app/(tabs)/settings';
 import { DiscoveryProvider } from '@/features/discovery/DiscoveryProvider';
 import { createTorontoEvents } from '@/fixtures/toronto';
+import { createTestQueryClient } from '@/test-utils/queryClient';
 
 jest.mock('expo-router', () => ({
   router: { push: jest.fn() },
@@ -17,7 +17,7 @@ describe('network resilience', () => {
   it('keeps cached games visible and offers retry after a refetch failure', async () => {
     const client = new DemoApiClient();
     jest.spyOn(client, 'listEvents').mockRejectedValue(new Error('The request took too long.'));
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const queryClient = createTestQueryClient({ defaultOptions: { queries: { retry: false } } });
     queryClient.setQueryData(queryKeys.events, createTorontoEvents(new Date('2026-08-03T16:00:00.000Z')));
 
     const screen = await render(
@@ -35,7 +35,7 @@ describe('network resilience', () => {
 
   it('labels unconfigured reminder channels unavailable and disables their controls', async () => {
     const screen = await render(
-      <AppProvider client={new DemoApiClient()} queryClient={new QueryClient()}>
+      <AppProvider client={new DemoApiClient()} queryClient={createTestQueryClient()}>
         <SettingsScreen />
       </AppProvider>,
     );

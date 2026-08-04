@@ -1,4 +1,3 @@
-import { QueryClient } from '@tanstack/react-query';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 
 import { DemoApiClient } from '@/api/demoClient';
@@ -6,6 +5,7 @@ import { AppProvider } from '@/api/provider';
 import SettingsScreen from '@/app/(tabs)/settings';
 import AccountScreen from '@/app/account';
 import SafetyScreen from '@/app/safety';
+import { createTestQueryClient } from '@/test-utils/queryClient';
 
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), push: jest.fn() },
@@ -30,7 +30,7 @@ async function renderWithClient(element: React.ReactElement, client = new DemoAp
     screen: await render(
       <AppProvider
         client={client}
-        queryClient={new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })}
+        queryClient={createTestQueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })}
       >
         {element}
       </AppProvider>,

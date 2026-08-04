@@ -164,3 +164,18 @@
 **Suggested improvement:** Include each root render mode in release verification, especially startup errors, maintenance states, and authentication gates. Assert both the visible failure contract and document-level metadata rather than extrapolating from the happy path.
 
 **Principle:** A root-level accessibility fix is complete only when every mutually exclusive startup branch owns the same required document metadata.
+
+### Observation 12: Align test cache lifecycles with runner exit
+
+**Status:** OPEN
+**Date:** 2026-08-04
+**Session context:** Diagnosing a green Mobile CI job whose Jest step retained the process for five minutes after all tests completed.
+**Skill:** systematic-debugging and test-driven-development
+**Type:** open-source
+**Phase/Area:** Test-runner lifecycle and CI latency
+
+**Issue:** All assertions finished in about 22 seconds, but test-created TanStack Query clients scheduled default five-minute garbage-collection timers for both query and mutation caches. `--detectOpenHandles` changed Jest's exit behavior without identifying the resource, and disabling only query GC left the mutation timer active.
+
+**Suggested improvement:** Give test-owned cache clients an explicit non-retaining lifecycle for every cache type, assert those defaults in a focused regression, and measure the wall-clock duration of the exact CI command. Avoid `--forceExit`, which hides leaked resources and can discard asynchronous cleanup.
+
+**Principle:** Test completion includes process lifecycle, not just passing assertions; configure every test-owned cache or scheduler so the runner can exit naturally.

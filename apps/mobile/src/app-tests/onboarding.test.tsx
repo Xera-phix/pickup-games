@@ -1,9 +1,9 @@
-import { QueryClient } from '@tanstack/react-query';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 
 import { DemoApiClient } from '@/api/demoClient';
 import { AppProvider } from '@/api/provider';
 import OnboardingScreen from '@/app/onboarding';
+import { createTestQueryClient } from '@/test-utils/queryClient';
 
 const mockCompleteOnboarding = jest.fn();
 
@@ -19,7 +19,7 @@ describe('OnboardingScreen', () => {
 
   it('collects a profile, saves it through the API, then completes onboarding', async () => {
     const client = new DemoApiClient();
-    const queryClient = new QueryClient();
+    const queryClient = createTestQueryClient();
     const screen = await render(
       <AppProvider client={client} queryClient={queryClient}>
         <OnboardingScreen />
@@ -43,7 +43,7 @@ describe('OnboardingScreen', () => {
     const client = new DemoApiClient();
     const updateProfile = jest.spyOn(client, 'updateProfile');
     const screen = await render(
-      <AppProvider client={client} queryClient={new QueryClient()}>
+      <AppProvider client={client} queryClient={createTestQueryClient()}>
         <OnboardingScreen />
       </AppProvider>,
     );
@@ -61,7 +61,7 @@ describe('OnboardingScreen', () => {
     const client = new DemoApiClient();
     mockCompleteOnboarding.mockRejectedValue(new Error('Metadata update failed.'));
     const screen = await render(
-      <AppProvider client={client} queryClient={new QueryClient()}>
+      <AppProvider client={client} queryClient={createTestQueryClient()}>
         <OnboardingScreen />
       </AppProvider>,
     );

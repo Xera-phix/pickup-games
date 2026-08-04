@@ -1,10 +1,10 @@
-import { QueryClient } from '@tanstack/react-query';
 import { act, render, screen, waitFor } from '@testing-library/react-native';
 import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
 import { useEffect } from 'react';
 import { Text } from 'react-native';
 
 import type { RuntimeConfig } from '@/config/runtime';
+import { createTestQueryClient } from '@/test-utils/queryClient';
 
 import { AuthProvider, type Identity, useIdentity } from './AuthProvider';
 import type { SupabaseAuthClient } from './supabase';
@@ -133,7 +133,7 @@ describe('AuthProvider', () => {
     const initialSession = session('first-user', 'first-token');
     const nextSession = session('next-user', 'next-token', true);
     const authClient = createAuthClient(async () => ({ data: { session: initialSession }, error: null }));
-    const queryClient = new QueryClient();
+    const queryClient = createTestQueryClient();
 
     await render(
       <AuthProvider config={productionConfig} client={authClient.client} queryClient={queryClient}>
@@ -158,7 +158,7 @@ describe('AuthProvider', () => {
       data: { session: session('signed-in-user', 'access-token') },
       error: null,
     }));
-    const queryClient = new QueryClient();
+    const queryClient = createTestQueryClient();
 
     await render(
       <AuthProvider config={productionConfig} client={authClient.client} queryClient={queryClient}>
@@ -283,7 +283,7 @@ describe('AuthProvider', () => {
       data: { session: session('signed-in-user', 'access-token') },
       error: null,
     }));
-    const queryClient = new QueryClient();
+    const queryClient = createTestQueryClient();
     queryClient.setQueryData(['private-profile'], { displayName: 'Taylor' });
 
     await render(
@@ -307,7 +307,7 @@ describe('AuthProvider', () => {
       error: null,
     }));
     authClient.auth.signOut.mockRejectedValue(new Error('Network unavailable.'));
-    const queryClient = new QueryClient();
+    const queryClient = createTestQueryClient();
 
     await render(
       <AuthProvider config={productionConfig} client={authClient.client} queryClient={queryClient}>

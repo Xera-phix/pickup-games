@@ -1,4 +1,3 @@
-import { QueryClient } from '@tanstack/react-query';
 import { render, waitFor } from '@testing-library/react-native';
 
 import { DemoApiClient } from '@/api/demoClient';
@@ -9,6 +8,7 @@ import ChatScreen from '@/app/chat/[eventId]';
 import EventDetailsScreen from '@/app/event/[id]';
 import type { GameEvent } from '@/domain/models';
 import { createTorontoEvents } from '@/fixtures/toronto';
+import { createTestQueryClient } from '@/test-utils/queryClient';
 
 const viewerId = 'viewer-42';
 
@@ -44,7 +44,7 @@ describe('viewer-specific screens', () => {
     jest.spyOn(client, 'getEvent').mockResolvedValue(hostedEvent());
 
     const screen = await render(
-      <AppProvider client={client} queryClient={new QueryClient()}>
+      <AppProvider client={client} queryClient={createTestQueryClient()}>
         <EventDetailsScreen />
       </AppProvider>,
     );
@@ -68,7 +68,7 @@ describe('viewer-specific screens', () => {
     ]);
 
     const screen = await render(
-      <AppProvider client={client} queryClient={new QueryClient()}>
+      <AppProvider client={client} queryClient={createTestQueryClient()}>
         <ChatScreen />
       </AppProvider>,
     );
@@ -82,7 +82,7 @@ describe('viewer-specific screens', () => {
     jest.spyOn(client, 'listEvents').mockResolvedValue([hostedEvent()]);
 
     const screen = await render(
-      <AppProvider client={client} queryClient={new QueryClient()}>
+      <AppProvider client={client} queryClient={createTestQueryClient()}>
         <ProfileScreen />
       </AppProvider>,
     );
@@ -96,7 +96,7 @@ describe('viewer-specific screens', () => {
     jest.spyOn(client, 'listEvents').mockResolvedValue([hostedEvent()]);
 
     const screen = await render(
-      <AppProvider client={client} queryClient={new QueryClient()}>
+      <AppProvider client={client} queryClient={createTestQueryClient()}>
         <MessagesScreen />
       </AppProvider>,
     );

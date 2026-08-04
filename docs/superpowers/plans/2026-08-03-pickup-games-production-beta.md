@@ -250,7 +250,8 @@
 
 - [x] Run mobile Jest, lint, typecheck, static export, Expo Doctor, and all Playwright projects.
 - [x] Run credential-free Go tests, vet, static migration/privacy tests, and exact-toolchain vulnerability scanning.
-- [ ] Obtain Linux race, API container-runtime, and live migrated-Supabase evidence from required CI/external environments.
+- [x] Obtain Linux race and API container-runtime evidence from required CI/external environments.
+- [ ] Obtain live migrated-Supabase evidence from a disposable external environment.
 - [x] Run secret scanning, dependency audit, workflow validation, Compose validation, and `git diff --check`.
 - [x] Exercise demo mode and production fail-closed mode in fresh browser sessions.
 - [x] Dispatch independent whole-repository production reviews and resolve all reproducible Critical/High findings within scope.
@@ -258,7 +259,7 @@
 
 #### Credential-Free Evidence
 
-- `npm run check` passed TypeScript, lint, 24 Jest suites / 107 tests, Expo public config, and static web export.
+- `npm run check` passed TypeScript, lint, 25 Jest suites / 108 tests, Expo public config, and static web export. Test-owned TanStack Query clients use infinite query/mutation garbage-collection windows so Jest exits without a five-minute timer tail.
 - Expo Doctor passed 17/17 checks. All 24 Playwright tests passed in phone and desktop Chromium projects.
 - A fresh production-mode browser with API/Supabase public configuration removed rendered only the fail-closed configuration alert; it did not enter demo mode.
 - Go 1.25.12 `govulncheck` reported no vulnerabilities. All API packages passed tests using the documented Windows Defender workaround, followed by clean `go vet` and `go mod tidy -diff` results.
@@ -267,11 +268,11 @@
 - `npm audit --audit-level=high` passed with no High/Critical advisories; 11 Moderate Expo-tooling advisories remain and require a breaking downgrade to force-remediate.
 - Pinned gitleaks reported no leaks. Pinned actionlint, Compose rendering, mutable-reference searches, and `git diff --check` passed.
 - Two final independent read-only audits found no reproducible Critical or High code blockers after remediation of participant-block access, host evidence retention, client database grants, and proxy-aware rate limiting.
+- GitHub Actions run `30934187338` passed Mobile, Go API with the Linux race detector, Browser workflows, and API image build/start/healthcheck jobs for commit `f5420bbbf747`. The live-persistence wrapper passed but skipped its database contract because `TEST_DATABASE_URL` is not configured.
+- The API image also built locally on Docker Desktop Linux and passed both its executable in-container healthcheck and an HTTP `200` probe through the host port.
 
 #### External Release Gates
 
-- Commit and push this candidate, then require green GitHub CI. No commit is created without explicit owner approval.
-- Run the Linux race job and API image build/start/healthcheck job; local Docker and a supported local CGO race toolchain are unavailable.
 - Apply the migration to a disposable Supabase project and run `TestPostgresStore*` with `TEST_DATABASE_URL`, including the deployed privilege contract. Do not use production data.
 - Configure the real TLS proxy chain, exact `TRUSTED_PROXY_CIDRS`, CORS origins, production secrets, monitoring, and immutable image digest; then repeat authenticated privacy/rate-limit smoke tests.
 - Complete EAS ownership, OAuth redirects, signing credentials, native preview builds, store metadata, and explicit reviewed build-ID submission.
