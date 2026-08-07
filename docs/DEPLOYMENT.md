@@ -18,7 +18,7 @@ Complete these before using real beta data:
 - [ ] Select the API host, region, immutable image registry, HTTPS origin, and rollback mechanism.
 - [ ] Record the exact internal CIDRs of every TLS/reverse-proxy hop that sets `X-Forwarded-For`; do not trust public client networks.
 - [ ] Select the web origin, if web is included, and list every exact HTTPS origin in `ALLOWED_ORIGINS`.
-- [ ] Confirm that the Expo account `xera-phix` owns the EAS project, or update `expo.owner` before linking it.
+- [x] Link EAS project `@lzqpns-team/boardgame-findr` (`2c7f341b-752a-44ca-9fa3-bf6988e6f2e7`) and set `expo.owner` to its authoritative owner.
 - [ ] Confirm the permanent native identifiers `com.xeraphix.pickupgames` before creating store records.
 - [ ] Configure Apple and Google signing/store accounts for any platform being distributed.
 - [ ] Configure and test the private security and beta-support channels described in `SECURITY.md` and `SUPPORT.md`.

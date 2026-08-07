@@ -268,12 +268,13 @@
 - `npm audit --audit-level=high` passed with no High/Critical advisories; 11 Moderate Expo-tooling advisories remain and require a breaking downgrade to force-remediate.
 - Pinned gitleaks reported no leaks. Pinned actionlint, Compose rendering, mutable-reference searches, and `git diff --check` passed.
 - Two final independent read-only audits found no reproducible Critical or High code blockers after remediation of participant-block access, host evidence retention, client database grants, and proxy-aware rate limiting.
-- GitHub Actions run `30934187338` passed Mobile, Go API with the Linux race detector, Browser workflows, and API image build/start/healthcheck jobs for commit `f5420bbbf747`. The live-persistence wrapper passed but skipped its database contract because `TEST_DATABASE_URL` is not configured.
+- GitHub Actions runs `30934187338` and `30937489382` passed Mobile, Go API with the Linux race detector, Browser workflows, and API image build/start/healthcheck jobs. The live-persistence wrapper passed but skipped its database contract because `TEST_DATABASE_URL` is not configured.
 - The API image also built locally on Docker Desktop Linux and passed both its executable in-container healthcheck and an HTTP `200` probe through the host port.
+- EAS project `@lzqpns-team/boardgame-findr` (`2c7f341b-752a-44ca-9fa3-bf6988e6f2e7`) is linked, and preview/production profiles resolve for Android and iOS. Neither EAS environment currently contains the required public runtime variables.
 
 #### External Release Gates
 
 - Apply the migration to a disposable Supabase project and run `TestPostgresStore*` with `TEST_DATABASE_URL`, including the deployed privilege contract. Do not use production data.
 - Configure the real TLS proxy chain, exact `TRUSTED_PROXY_CIDRS`, CORS origins, production secrets, monitoring, and immutable image digest; then repeat authenticated privacy/rate-limit smoke tests.
-- Complete EAS ownership, OAuth redirects, signing credentials, native preview builds, store metadata, and explicit reviewed build-ID submission.
+- Configure EAS preview/production runtime variables, OAuth redirects, signing credentials, native preview builds, store metadata, and explicit reviewed build-ID submission.
 - Complete the backup/restore drill and owner decisions for privacy notice, retention, account purge, moderation, legal/store copy, and private support/security channels.

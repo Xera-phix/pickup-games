@@ -1,8 +1,8 @@
 {
   "expo": {
     "name": "Pickup Games",
-    "slug": "pickup-games",
-    "owner": "xera-phix",
+    "slug": "boardgame-findr",
+    "owner": "lzqpns-team",
     "githubUrl": "https://github.com/Xera-phix/pickup-games",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -43,6 +43,12 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "2c7f341b-752a-44ca-9fa3-bf6988e6f2e7"
+      }
     }
   }
 }

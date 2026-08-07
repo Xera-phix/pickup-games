@@ -179,3 +179,18 @@
 **Suggested improvement:** Give test-owned cache clients an explicit non-retaining lifecycle for every cache type, assert those defaults in a focused regression, and measure the wall-clock duration of the exact CI command. Avoid `--forceExit`, which hides leaked resources and can discard asynchronous cleanup.
 
 **Principle:** Test completion includes process lifecycle, not just passing assertions; configure every test-owned cache or scheduler so the runner can exit naturally.
+
+### Observation 13: Let immutable service IDs resolve mutable project metadata
+
+**Status:** OPEN
+**Date:** 2026-08-07
+**Session context:** Linking an Expo application to an existing EAS project selected by its project ID.
+**Skill:** verification-before-completion and systematic-debugging
+**Type:** open-source
+**Phase/Area:** External project linkage
+
+**Issue:** The repository's documented Expo owner and slug differed from the existing EAS project's current owner and slug. Linking by project ID exposed each mismatch sequentially; changing only the owner would still leave a plausible but invalid project configuration.
+
+**Suggested improvement:** Link external projects by their immutable service ID first, treat the service-resolved owner and slug as authoritative, then validate every platform/profile through the provider CLI. Keep user-facing names and native identifiers separate from provider routing metadata.
+
+**Principle:** When local project metadata conflicts with an immutable external project ID, resolve and validate the full provider identity before creating builds or changing unrelated application identifiers.
