@@ -144,6 +144,12 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Validate Render Blueprint
+        run: >-
+          pipx run --spec check-jsonschema==0.37.4
+          check-jsonschema
+          --schemafile https://render.com/schema/render.yaml.json
+          render.yaml
       - name: Build and start API image
         run: docker compose up --build --wait --wait-timeout 60 api
       - name: Verify API health endpoint
