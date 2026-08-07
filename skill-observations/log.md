@@ -224,3 +224,33 @@
 **Suggested improvement:** Check `git status` after provider CLI commands even when the remote operation is read-only. Inspect generated paths, add the provider's local cache directory to ignore rules, and remove only artifacts attributable to the current session.
 
 **Principle:** Remote read-only does not imply local side-effect-free; verify the worktree after every cloud CLI boundary.
+
+### Observation 16: Gate cloud mutations on top-level readiness
+
+**Status:** OPEN
+**Date:** 2026-08-07
+**Session context:** Restoring and migrating a paused Supabase project before live persistence verification.
+**Skill:** systematic-debugging and verification-before-completion
+**Type:** open-source
+**Phase/Area:** Cloud lifecycle readiness
+
+**Issue:** Database metadata became reachable while the project still reported `COMING_UP`. Migration tooling ran during that transitional state and reported history that did not correspond to the stable project's `postgres` catalog.
+
+**Suggested improvement:** Before any cloud schema mutation, require the provider's top-level project status to reach its documented healthy state, then resolve the target endpoint again. Treat component-level reachability as insufficient while the parent resource is still transitioning.
+
+**Principle:** A reachable cloud component is not a stable mutation target; gate writes on the parent resource's authoritative healthy state.
+
+### Observation 17: Verify provider actions in the authoritative catalog
+
+**Status:** OPEN
+**Date:** 2026-08-07
+**Session context:** Applying and proving a Supabase migration after a restore lifecycle transition.
+**Skill:** systematic-debugging and verification-before-completion
+**Type:** open-source
+**Phase/Area:** Cloud migration verification
+
+**Issue:** Provider command success and migration-history output initially suggested the schema was applied, while direct catalog queries showed only the restored legacy table and no migration ledger. The false positive disappeared only after the stable database catalog, RLS flags, grants, functions, ledger row, and reviewed SQL hash were checked together.
+
+**Suggested improvement:** Define catalog-level postconditions before running provider migrations. Afterward, query the stable target directly for expected objects and privileges, reconcile its migration ledger, and compare the stored migration hash with the reviewed local artifact.
+
+**Principle:** Provider command success is not deployment evidence; verify the authoritative resource state and its exact artifact identity.

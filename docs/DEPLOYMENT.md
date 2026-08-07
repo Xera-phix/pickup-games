@@ -96,6 +96,19 @@ The migration uses Supabase roles and `auth.uid()`. Do not apply it to an ordina
 
 Never run `supabase db reset --linked` against production. Do not edit the remote schema directly after adopting migrations.
 
+### Recorded Migration Evidence
+
+On 2026-08-07, the owner-designated disposable project `oaftwhkrkkxcsiggiyfs` in `us-east-2` reached top-level `ACTIVE_HEALTHY` before migration verification. The stable `postgres` database then produced this evidence:
+
+- Migration `202608020001_initial_schema` is recorded with reviewed SQL SHA-256 `8393AE458F20448330AE5D82A81356B69C4163BD54218E470979696DD9B25976`.
+- All 11 expected product tables and `public.public_events` exist; every product table has RLS enabled.
+- `public.can_discover_event(uuid)`, `public.can_access_event(uuid)`, and `public.set_updated_at()` exist.
+- `anon` and `authenticated` have no direct product-table access and cannot execute the policy-helper functions.
+- Go 1.25.12 passed every live `TestPostgresStore*` persistence, concurrency, and client-privilege contract in `29.353s`.
+- The test used a random login valid for 30 minutes, inherited only `service_role`, kept its password and `TEST_DATABASE_URL` in-process, and was independently confirmed absent after cleanup.
+
+This closes the one-time migrated-Supabase release evidence gate. It does not configure the optional recurring GitHub `TEST_DATABASE_URL` secret or replace a backup/restore drill.
+
 ## API Deployment
 
 1. Build once, push to the owner-selected registry, and record the registry-reported digest:

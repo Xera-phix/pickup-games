@@ -251,7 +251,7 @@
 - [x] Run mobile Jest, lint, typecheck, static export, Expo Doctor, and all Playwright projects.
 - [x] Run credential-free Go tests, vet, static migration/privacy tests, and exact-toolchain vulnerability scanning.
 - [x] Obtain Linux race and API container-runtime evidence from required CI/external environments.
-- [ ] Obtain live migrated-Supabase evidence from a disposable external environment.
+- [x] Obtain live migrated-Supabase evidence from a disposable external environment.
 - [x] Run secret scanning, dependency audit, workflow validation, Compose validation, and `git diff --check`.
 - [x] Exercise demo mode and production fail-closed mode in fresh browser sessions.
 - [x] Dispatch independent whole-repository production reviews and resolve all reproducible Critical/High findings within scope.
@@ -271,10 +271,12 @@
 - GitHub Actions runs `30934187338` and `30937489382` passed Mobile, Go API with the Linux race detector, Browser workflows, and API image build/start/healthcheck jobs. The live-persistence wrapper passed but skipped its database contract because `TEST_DATABASE_URL` is not configured.
 - The API image also built locally on Docker Desktop Linux and passed both its executable in-container healthcheck and an HTTP `200` probe through the host port.
 - EAS project `@lzqpns-team/boardgame-findr` (`2c7f341b-752a-44ca-9fa3-bf6988e6f2e7`) is linked, and preview/production profiles resolve for Android and iOS. Neither EAS environment currently contains the required public runtime variables.
+- Supabase project `oaftwhkrkkxcsiggiyfs` reached top-level `ACTIVE_HEALTHY`, then its stable catalog verified migration `202608020001_initial_schema` at SHA-256 `8393AE458F20448330AE5D82A81356B69C4163BD54218E470979696DD9B25976`: 11/11 product tables exist with RLS, the safe view and three helper functions exist, and client roles have no unexpected table or helper-function privileges.
+- Go 1.25.12 passed every live `TestPostgresStore*` contract against that migrated database in `29.353s`. A random 30-minute login inherited only `service_role`; its password and URL stayed in-process, and independent cleanup verification confirmed the role was removed.
 
 #### External Release Gates
 
-- Apply the migration to a disposable Supabase project and run `TestPostgresStore*` with `TEST_DATABASE_URL`, including the deployed privilege contract. Do not use production data.
+- Add a disposable migrated Supabase `TEST_DATABASE_URL` GitHub secret only if every default-branch run must repeat the live persistence gate; the one-time release evidence is complete.
 - Configure the real TLS proxy chain, exact `TRUSTED_PROXY_CIDRS`, CORS origins, production secrets, monitoring, and immutable image digest; then repeat authenticated privacy/rate-limit smoke tests.
 - Configure EAS preview/production runtime variables, OAuth redirects, signing credentials, native preview builds, store metadata, and explicit reviewed build-ID submission.
 - Complete the backup/restore drill and owner decisions for privacy notice, retention, account purge, moderation, legal/store copy, and private support/security channels.
