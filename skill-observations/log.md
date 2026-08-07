@@ -194,3 +194,18 @@
 **Suggested improvement:** Link external projects by their immutable service ID first, treat the service-resolved owner and slug as authoritative, then validate every platform/profile through the provider CLI. Keep user-facing names and native identifiers separate from provider routing metadata.
 
 **Principle:** When local project metadata conflicts with an immutable external project ID, resolve and validate the full provider identity before creating builds or changing unrelated application identifiers.
+
+### Observation 14: Keep relative-time UI fixtures alive
+
+**Status:** OPEN
+**Date:** 2026-08-07
+**Session context:** Repairing a Mobile CI regression where a stale-cache test began failing several days after its fixed event timestamp.
+**Skill:** systematic-debugging and test-driven-development
+**Type:** open-source
+**Phase/Area:** Time-dependent test data
+
+**Issue:** The test seeded cached events relative to a fixed date while the production discovery filter compared them with the real current time. The stale-data notice still rendered, but every cached event eventually became past and disappeared, making a previously green resilience test expire on the calendar.
+
+**Suggested improvement:** Generate fixtures relative to the execution clock when exact dates are irrelevant to the contract. Freeze time only when labels or date boundaries are themselves under test, and keep those clocks local to avoid interfering with asynchronous query and retry behavior.
+
+**Principle:** A test for relative-time behavior should own a relative clock; fixed timestamps silently turn stable regressions into future-dated failures.

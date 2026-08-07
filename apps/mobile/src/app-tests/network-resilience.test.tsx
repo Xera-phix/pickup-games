@@ -18,7 +18,7 @@ describe('network resilience', () => {
     const client = new DemoApiClient();
     jest.spyOn(client, 'listEvents').mockRejectedValue(new Error('The request took too long.'));
     const queryClient = createTestQueryClient({ defaultOptions: { queries: { retry: false } } });
-    queryClient.setQueryData(queryKeys.events, createTorontoEvents(new Date('2026-08-03T16:00:00.000Z')));
+    queryClient.setQueryData(queryKeys.events, createTorontoEvents());
 
     const screen = await render(
       <AppProvider client={client} queryClient={queryClient}>
