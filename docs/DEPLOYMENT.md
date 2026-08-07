@@ -141,13 +141,13 @@ The API derives its JWKS URL as `$SUPABASE_URL/auth/v1/.well-known/jwks.json`. N
 
 ## Render Preview
 
-The Render project `oaftwhkrkkxcsiggiyfs` is disposable preview infrastructure, not production.
+The disposable Supabase project reference `oaftwhkrkkxcsiggiyfs` is preview infrastructure, not production. Keep Render service and deploy identifiers separate when recording preview operations.
 
 1. Create a GitHub-linked Render Blueprint from `render.yaml`; do not enable PR previews.
 2. Enter `DATABASE_URL`, `SUPABASE_URL`, `ALLOWED_ORIGINS`, and `TRUSTED_PROXY_CIDRS` directly in Render.
 3. Use a dedicated login that inherits only `service_role`; never use `/cli/login-role` or the provider master login.
 4. Obtain the running service's socket peer network from authoritative Render support or controlled deployment evidence. Narrow it to the smallest CIDR, verify Render sanitizes `X-Forwarded-For`, then set `TRUSTED_PROXY_CIDRS`.
-5. Stop before EAS if the proxy network cannot be verified without a catch-all CIDR.
+5. Stop before EAS if the proxy network cannot be verified without a catch-all/public/unverified trust network such as `0.0.0.0/0` or `::/0`.
 6. Record the Git commit, Render service ID, deploy ID, endpoint origin, database login name, proxy evidence source, smoke-test result, and rollback deploy ID without recording secrets.
 
 ```powershell

@@ -100,7 +100,7 @@ A deploy is healthy only after Render reports `/healthz` passing and hosted smok
 
 1. Inspect Events and logs by immutable deploy ID; do not copy environment values or authorization headers.
 2. For startup failure, verify environment variable names, port `10000`, database reachability, and JWKS reachability without printing values.
-3. For widespread 429s, compare the observed socket peer to `TRUSTED_PROXY_CIDRS`; never broaden to a catch-all network.
+3. For widespread 429s, compare the observed socket peer to `TRUSTED_PROXY_CIDRS`; never broaden to a catch-all/public/unverified trust network such as `0.0.0.0/0` or `::/0`.
 4. Roll back with Render's `Rollback` action to the recorded healthy deploy, then repeat health, unauthenticated, CORS, and authenticated checks.
 5. Revoke the dedicated preview database login before deleting the Render service.
 
