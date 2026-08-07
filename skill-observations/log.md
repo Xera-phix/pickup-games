@@ -254,3 +254,18 @@
 **Suggested improvement:** Define catalog-level postconditions before running provider migrations. Afterward, query the stable target directly for expected objects and privileges, reconcile its migration ledger, and compare the stored migration hash with the reviewed local artifact.
 
 **Principle:** Provider command success is not deployment evidence; verify the authoritative resource state and its exact artifact identity.
+
+### Observation 18: Make Bash workflow helpers Windows-worktree aware
+
+**Status:** OPEN
+**Date:** 2026-08-07
+**Session context:** Initializing a plan-scoped SDD workspace from a Windows Git worktree.
+**Skill:** subagent-driven-development
+**Type:** open-source
+**Phase/Area:** Cross-platform helper execution
+
+**Issue:** The SDD helper files had CRLF line endings, so WSL rejected the shebang as `bash\r`. After normalizing the script in memory, WSL Git still could not resolve the Windows absolute path stored in the linked worktree's `.git` file. Git for Windows Bash handled the worktree metadata correctly when the same helper was streamed through an in-memory CRLF normalizer.
+
+**Suggested improvement:** Ship Bash helpers with enforced LF endings and document or provide a Windows launcher that prefers Git for Windows Bash for linked worktrees. The launcher should normalize legacy CRLF input in memory, preserving the installed skill files.
+
+**Principle:** Cross-platform workflow helpers must match both the script format and the Git implementation that owns the worktree metadata.
