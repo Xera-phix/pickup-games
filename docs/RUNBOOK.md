@@ -94,6 +94,30 @@ The defaults are 120 requests per minute per IP with burst 30, and 60 per minute
 5. Verify exact-address, chat, block, report, and deletion-request boundaries with two controlled accounts before reopening access.
 6. Notify affected testers only through an owner-approved process and after reviewing the content for further disclosure.
 
+## Render Preview Operations
+
+A deploy is healthy only after Render reports `/healthz` passing and hosted smoke tests pass.
+
+1. Inspect Events and logs by immutable deploy ID; do not copy environment values or authorization headers.
+2. For startup failure, verify environment variable names, port `10000`, database reachability, and JWKS reachability without printing values.
+3. For widespread 429s, compare the observed socket peer to `TRUSTED_PROXY_CIDRS`; never broaden to a catch-all network.
+4. Roll back with Render's `Rollback` action to the recorded healthy deploy, then repeat health, unauthenticated, CORS, and authenticated checks.
+5. Revoke the dedicated preview database login before deleting the Render service.
+
+## Render Preview Evidence Checklist
+
+- [ ] Service ID and deploy ID recorded.
+- [ ] Proxy evidence source recorded.
+- [ ] `/healthz` passed.
+- [ ] Unauthenticated request rejected.
+- [ ] Valid JWT subject verified.
+- [ ] CORS denial verified for an unauthorized origin.
+- [ ] Rate-limit isolation verified against the observed socket peer.
+- [ ] Protected-data checks passed.
+- [ ] Logs reviewed by immutable deploy ID.
+- [ ] Rollback target recorded.
+- [ ] EAS handoff blocked until hosted verification completed.
+
 ## Safety And Deletion Queues
 
 The app records conduct reports and account-deletion requests, but no moderation console, purge worker, or completed-deletion workflow exists.

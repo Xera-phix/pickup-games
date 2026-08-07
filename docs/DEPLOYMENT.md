@@ -139,6 +139,23 @@ This closes the one-time migrated-Supabase release evidence gate. It does not co
 
 The API derives its JWKS URL as `$SUPABASE_URL/auth/v1/.well-known/jwks.json`. No JWT signing secret belongs in the API environment.
 
+## Render Preview
+
+The Render project `oaftwhkrkkxcsiggiyfs` is disposable preview infrastructure, not production.
+
+1. Create a GitHub-linked Render Blueprint from `render.yaml`; do not enable PR previews.
+2. Enter `DATABASE_URL`, `SUPABASE_URL`, `ALLOWED_ORIGINS`, and `TRUSTED_PROXY_CIDRS` directly in Render.
+3. Use a dedicated login that inherits only `service_role`; never use `/cli/login-role` or the provider master login.
+4. Obtain the running service's socket peer network from authoritative Render support or controlled deployment evidence. Narrow it to the smallest CIDR, verify Render sanitizes `X-Forwarded-For`, then set `TRUSTED_PROXY_CIDRS`.
+5. Stop before EAS if the proxy network cannot be verified without a catch-all CIDR.
+6. Record the Git commit, Render service ID, deploy ID, endpoint origin, database login name, proxy evidence source, smoke-test result, and rollback deploy ID without recording secrets.
+
+```powershell
+pipx run --spec check-jsonschema==0.37.4 check-jsonschema --schemafile https://render.com/schema/render.yaml.json render.yaml
+```
+
+EAS preview remains gated until hosted health, auth, CORS, trusted-proxy, rate-limit isolation, privacy, and log checks pass.
+
 ## EAS Environments And Builds
 
 Linking EAS and entering values requires the owner account. `EXPO_PUBLIC_*` values are public even when an environment service masks them.
