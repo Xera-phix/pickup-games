@@ -107,8 +107,12 @@ A deploy is healthy only after Render reports `/healthz` passing and hosted smok
 ## Render Preview Evidence Checklist
 
 - [ ] Service ID and deploy ID recorded.
+- [ ] Git commit recorded.
+- [ ] Endpoint origin recorded.
+- [ ] Dedicated database login name recorded (name only; never credentials).
 - [ ] Proxy evidence source recorded.
 - [ ] `/healthz` passed.
+- [ ] Hosted smoke-test result recorded.
 - [ ] Unauthenticated request rejected.
 - [ ] Valid JWT subject verified.
 - [ ] CORS denial verified for an unauthorized origin.
