@@ -209,3 +209,18 @@
 **Suggested improvement:** Generate fixtures relative to the execution clock when exact dates are irrelevant to the contract. Freeze time only when labels or date boundaries are themselves under test, and keep those clocks local to avoid interfering with asynchronous query and retry behavior.
 
 **Principle:** A test for relative-time behavior should own a relative clock; fixed timestamps silently turn stable regressions into future-dated failures.
+
+### Observation 15: Audit local state from read-only cloud commands
+
+**Status:** OPEN
+**Date:** 2026-08-07
+**Session context:** Inspecting Supabase project and preview-branch metadata without linking or mutating the remote project.
+**Skill:** verification-before-completion
+**Type:** open-source
+**Phase/Area:** Cloud CLI repository hygiene
+
+**Issue:** A read-only branch-list command created `supabase/.temp/linked-project.json` in the working tree. The file contained only project metadata, but the repository had no ignore rule for Supabase CLI state and could have committed it accidentally.
+
+**Suggested improvement:** Check `git status` after provider CLI commands even when the remote operation is read-only. Inspect generated paths, add the provider's local cache directory to ignore rules, and remove only artifacts attributable to the current session.
+
+**Principle:** Remote read-only does not imply local side-effect-free; verify the worktree after every cloud CLI boundary.
