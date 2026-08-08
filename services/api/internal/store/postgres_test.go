@@ -141,6 +141,7 @@ func runStoreContract(t *testing.T, dataStore Store, namespace string) {
 	hostID := namespace + "-host"
 	memberID := namespace + "-member"
 	waitlistedID := namespace + "-waitlisted"
+	secondWaitlistedID := namespace + "-waitlisted-second"
 	pendingID := namespace + "-pending"
 
 	profile, err := dataStore.GetProfile(ctx, hostID)
@@ -223,10 +224,22 @@ func runStoreContract(t *testing.T, dataStore Store, namespace string) {
 	if err != nil || waitlisted.MembershipState != domain.MembershipWaitlisted || waitlisted.ExactAddress != "" {
 		t.Fatalf("JoinEvent(full) = %#v, %v", waitlisted, err)
 	}
+	secondWaitlisted, err := dataStore.JoinEvent(ctx, instant.ID, secondWaitlistedID)
+	if err != nil || secondWaitlisted.MembershipState != domain.MembershipWaitlisted {
+		t.Fatalf("JoinEvent(second waitlisted) = %#v, %v", secondWaitlisted, err)
+	}
 
 	left, err := dataStore.LeaveEvent(ctx, instant.ID, memberID)
-	if err != nil || left.MembershipState != domain.MembershipLeft || left.ConfirmedCount != 1 || left.ExactAddress != "" {
+	if err != nil || left.MembershipState != domain.MembershipLeft || left.ConfirmedCount != 2 || left.ExactAddress != "" {
 		t.Fatalf("LeaveEvent() = %#v, %v", left, err)
+	}
+	promoted, err := dataStore.GetEvent(ctx, instant.ID, waitlistedID)
+	if err != nil || promoted.MembershipState != domain.MembershipConfirmed || promoted.ExactAddress != "11 Privacy Lane" {
+		t.Fatalf("promoted waitlist member = %#v, %v", promoted, err)
+	}
+	stillWaitlisted, err := dataStore.GetEvent(ctx, instant.ID, secondWaitlistedID)
+	if err != nil || stillWaitlisted.MembershipState != domain.MembershipWaitlisted || stillWaitlisted.ExactAddress != "" {
+		t.Fatalf("second waitlist member = %#v, %v", stillWaitlisted, err)
 	}
 	if _, err := dataStore.ListMessages(ctx, instant.ID, memberID); !errors.Is(err, ErrForbidden) {
 		t.Fatalf("ListMessages(left member) error = %v, want ErrForbidden", err)
@@ -278,6 +291,46 @@ func runStoreContract(t *testing.T, dataStore Store, namespace string) {
 	declinedForMember, err := dataStore.GetEvent(ctx, approval.ID, declinedID)
 	if err != nil || declinedForMember.MembershipState != domain.MembershipDeclined || declinedForMember.ExactAddress != "" {
 		t.Fatalf("declined member event = %#v, %v", declinedForMember, err)
+	}
+
+	promotionEvent, err := dataStore.CreateEvent(ctx, hostID, contractEventInput("Eligible promotion contract game", domain.AdmissionInstant, 2, "33 Queue Street"))
+	if err != nil {
+		t.Fatalf("CreateEvent(eligible promotion): %v", err)
+	}
+	departingID := namespace + "-promotion-departing"
+	blockedWaitlistedID := namespace + "-promotion-blocked"
+	eligibleWaitlistedID := namespace + "-promotion-eligible"
+	if _, err := dataStore.JoinEvent(ctx, promotionEvent.ID, departingID); err != nil {
+		t.Fatalf("JoinEvent(promotion departing member): %v", err)
+	}
+	if _, err := dataStore.JoinEvent(ctx, promotionEvent.ID, blockedWaitlistedID); err != nil {
+		t.Fatalf("JoinEvent(blocked waitlist member): %v", err)
+	}
+	if _, err := dataStore.JoinEvent(ctx, promotionEvent.ID, eligibleWaitlistedID); err != nil {
+		t.Fatalf("JoinEvent(eligible waitlist member): %v", err)
+	}
+	if _, err := dataStore.BlockUser(ctx, blockedWaitlistedID, hostID); err != nil {
+		t.Fatalf("BlockUser(waitlist member, host): %v", err)
+	}
+	if _, err := dataStore.LeaveEvent(ctx, promotionEvent.ID, departingID); err != nil {
+		t.Fatalf("LeaveEvent(promotion departing member): %v", err)
+	}
+	eligiblePromotion, err := dataStore.GetEvent(ctx, promotionEvent.ID, eligibleWaitlistedID)
+	if err != nil || eligiblePromotion.MembershipState != domain.MembershipConfirmed || eligiblePromotion.ConfirmedCount != 2 || eligiblePromotion.ExactAddress != "33 Queue Street" {
+		t.Fatalf("eligible promoted member = %#v, %v", eligiblePromotion, err)
+	}
+	promotionMemberships, err := dataStore.ListEventMemberships(ctx, promotionEvent.ID, hostID)
+	if err != nil {
+		t.Fatalf("ListEventMemberships(eligible promotion): %v", err)
+	}
+	foundBlockedWaitlisted := false
+	for _, membership := range promotionMemberships {
+		if membership.UserID == blockedWaitlistedID && membership.State == domain.MembershipWaitlisted {
+			foundBlockedWaitlisted = true
+		}
+	}
+	if !foundBlockedWaitlisted {
+		t.Fatalf("promotion memberships = %#v, want blocked member still waitlisted", promotionMemberships)
 	}
 
 	blockedPairEvent, err := dataStore.CreateEvent(ctx, hostID, contractEventInput("Blocked pair contract game", domain.AdmissionInstant, 3, "44 Safety Street"))

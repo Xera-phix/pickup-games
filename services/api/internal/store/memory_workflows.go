@@ -57,6 +57,7 @@ func (store *MemoryStore) CreateEvent(_ context.Context, userID string, input do
 	}
 	store.events[eventID] = event
 	store.memberships[eventID] = map[string]domain.MembershipState{userID: domain.MembershipConfirmed}
+	store.waitlists[eventID] = []string{}
 	store.messages[eventID] = []domain.Message{}
 	return store.eventForViewer(eventID, userID)
 }
@@ -72,15 +73,37 @@ func (store *MemoryStore) LeaveEvent(_ context.Context, eventID, userID string) 
 	if event.Host.ID == userID {
 		return domain.GameEvent{}, ErrForbidden
 	}
-	if store.memberships[eventID][userID] == domain.MembershipConfirmed {
+	wasConfirmed := store.memberships[eventID][userID] == domain.MembershipConfirmed
+	store.memberships[eventID][userID] = domain.MembershipLeft
+	store.waitlists[eventID] = slices.DeleteFunc(store.waitlists[eventID], func(waitlistedID string) bool {
+		return waitlistedID == userID
+	})
+	if wasConfirmed {
 		event.ConfirmedCount--
 		event.AttendeeIDs = slices.DeleteFunc(event.AttendeeIDs, func(attendeeID string) bool {
 			return attendeeID == userID
 		})
 		store.events[eventID] = event
+		if event.Status == "open" {
+			store.promoteWaitlistedMember(eventID)
+		}
 	}
-	store.memberships[eventID][userID] = domain.MembershipLeft
 	return store.eventForViewer(eventID, userID)
+}
+
+func (store *MemoryStore) promoteWaitlistedMember(eventID string) {
+	for index, userID := range store.waitlists[eventID] {
+		if store.memberships[eventID][userID] != domain.MembershipWaitlisted || store.eventHasBlockedParticipant(eventID, userID) {
+			continue
+		}
+		event := store.events[eventID]
+		store.memberships[eventID][userID] = domain.MembershipConfirmed
+		store.waitlists[eventID] = slices.Delete(store.waitlists[eventID], index, index+1)
+		event.ConfirmedCount++
+		event.AttendeeIDs = append(event.AttendeeIDs, userID)
+		store.events[eventID] = event
+		return
+	}
 }
 
 func (store *MemoryStore) CancelEvent(_ context.Context, eventID, userID string) (domain.GameEvent, error) {

@@ -13,6 +13,7 @@ type MemoryStore struct {
 	mu          sync.RWMutex
 	events      map[string]domain.GameEvent
 	memberships map[string]map[string]domain.MembershipState
+	waitlists   map[string][]string
 	messages    map[string][]domain.Message
 	profiles    map[string]domain.Profile
 	preferences map[string]domain.Preferences
@@ -24,10 +25,12 @@ type MemoryStore struct {
 func NewMemoryStore() *MemoryStore {
 	events := seedEvents()
 	memberships := make(map[string]map[string]domain.MembershipState, len(events))
+	waitlists := make(map[string][]string, len(events))
 	for eventID, event := range events {
 		memberships[eventID] = map[string]domain.MembershipState{
 			event.Host.ID: domain.MembershipConfirmed,
 		}
+		waitlists[eventID] = []string{}
 		for _, attendeeID := range event.AttendeeIDs {
 			memberships[eventID][attendeeID] = domain.MembershipConfirmed
 		}
@@ -57,6 +60,7 @@ func NewMemoryStore() *MemoryStore {
 	return &MemoryStore{
 		events:      events,
 		memberships: memberships,
+		waitlists:   waitlists,
 		messages: map[string][]domain.Message{
 			"wingspan": {
 				{
@@ -104,6 +108,7 @@ func (store *MemoryStore) JoinEvent(_ context.Context, eventID, userID string) (
 
 	if event.ConfirmedCount >= event.Capacity {
 		state = domain.MembershipWaitlisted
+		store.waitlists[eventID] = append(store.waitlists[eventID], userID)
 	} else if event.AdmissionPolicy == domain.AdmissionApproval {
 		state = domain.MembershipPending
 	} else {

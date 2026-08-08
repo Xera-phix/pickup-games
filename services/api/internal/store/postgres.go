@@ -289,10 +289,10 @@ func (store *PostgresStore) LeaveEvent(ctx context.Context, eventID, userID stri
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
 
-	var hostID string
+	var hostID, status string
 	err = tx.QueryRow(ctx, `
-select host_id from public.events where id = $1 for update
-`, parsedID).Scan(&hostID)
+select host_id, status from public.events where id = $1 for update
+`, parsedID).Scan(&hostID, &status)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return domain.GameEvent{}, ErrNotFound
 	}
@@ -328,10 +328,63 @@ on conflict (event_id, user_id) do update set state = 'left'
 `, parsedID, userID); err != nil {
 		return domain.GameEvent{}, fmt.Errorf("mark membership left: %w", err)
 	}
+	if currentState == string(domain.MembershipConfirmed) && status == "open" {
+		if err := promoteWaitlistedMember(ctx, tx, parsedID); err != nil {
+			return domain.GameEvent{}, err
+		}
+	}
 	if err := tx.Commit(ctx); err != nil {
 		return domain.GameEvent{}, fmt.Errorf("commit leave event: %w", err)
 	}
 	return store.GetEvent(ctx, eventID, userID)
+}
+
+func promoteWaitlistedMember(ctx context.Context, tx pgx.Tx, eventID pgtype.UUID) error {
+	rows, err := tx.Query(ctx, `
+select user_id
+from public.memberships
+where event_id = $1 and state = 'waitlisted'
+order by joined_at, user_id
+for update
+`, eventID)
+	if err != nil {
+		return fmt.Errorf("list waitlisted members for promotion: %w", err)
+	}
+	candidates := make([]string, 0)
+	for rows.Next() {
+		var userID string
+		if err := rows.Scan(&userID); err != nil {
+			rows.Close()
+			return fmt.Errorf("scan waitlisted member for promotion: %w", err)
+		}
+		candidates = append(candidates, userID)
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return fmt.Errorf("read waitlisted members for promotion: %w", err)
+	}
+
+	for _, userID := range candidates {
+		blocked, err := hasBlockedEventParticipant(ctx, tx, eventID, userID)
+		if err != nil {
+			return err
+		}
+		if blocked {
+			continue
+		}
+		if _, err := tx.Exec(ctx, `
+update public.memberships set state = 'confirmed' where event_id = $1 and user_id = $2
+`, eventID, userID); err != nil {
+			return fmt.Errorf("promote waitlisted member: %w", err)
+		}
+		if _, err := tx.Exec(ctx, `
+update public.events set confirmed_count = confirmed_count + 1 where id = $1
+`, eventID); err != nil {
+			return fmt.Errorf("consume promoted capacity: %w", err)
+		}
+		return nil
+	}
+	return nil
 }
 
 func (store *PostgresStore) CancelEvent(ctx context.Context, eventID, userID string) (domain.GameEvent, error) {
