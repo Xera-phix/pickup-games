@@ -53,6 +53,29 @@ describe('viewer-specific screens', () => {
     expect(screen.getByRole('button', { name: 'Open chat' })).toBeTruthy();
   });
 
+  it('explains automatic promotion without promising a notification', async () => {
+    const client = new DemoApiClient();
+    jest.spyOn(client, 'getEvent').mockResolvedValue({
+      ...hostedEvent(),
+      host: { id: 'host-42', name: 'Morgan Lee', gamesHosted: 3, reliabilityPercent: 96 },
+      membershipState: 'waitlisted',
+      exactAddress: undefined,
+      confirmedCount: 5,
+      capacity: 5,
+      attendeeIds: ['host-42', 'player-2', 'player-3', 'player-4', 'player-5'],
+    });
+
+    const screen = await render(
+      <AppProvider client={client} queryClient={createTestQueryClient()}>
+        <EventDetailsScreen />
+      </AppProvider>,
+    );
+
+    await waitFor(() => expect(screen.getByText("You're on the waitlist")).toBeTruthy());
+    expect(screen.getByText("You'll be added automatically if an eligible seat opens. Reopen this game to check your status.")).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Open chat' })).toBeNull();
+  });
+
   it('labels messages from the signed-in viewer as their own', async () => {
     const client = new DemoApiClient();
     jest.spyOn(client, 'getEvent').mockResolvedValue(hostedEvent());

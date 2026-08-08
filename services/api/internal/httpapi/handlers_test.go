@@ -249,6 +249,28 @@ func TestLeaveEventReleasesSeatAndHidesAddress(t *testing.T) {
 	}
 }
 
+func TestLeaveEventPromotesWaitlistMember(t *testing.T) {
+	handler := newServer()
+	performRequest(t, handler, http.MethodPost, "/v1/events/wingspan/join", "departing-player", nil)
+	performRequest(t, handler, http.MethodPost, "/v1/events/wingspan/join", "seat-filler", nil)
+	waitlistedRecorder := performRequest(t, handler, http.MethodPost, "/v1/events/wingspan/join", "waitlisted-player", nil)
+	if waitlisted := decodeJSON[eventResponse](t, waitlistedRecorder); waitlisted.MembershipState != "waitlisted" {
+		t.Fatalf("membershipState = %q, want waitlisted", waitlisted.MembershipState)
+	}
+
+	leftRecorder := performRequest(t, handler, http.MethodPost, "/v1/events/wingspan/leave", "departing-player", nil)
+	left := decodeJSON[eventResponse](t, leftRecorder)
+	if left.MembershipState != "left" || left.ConfirmedCount != 5 || left.ExactAddress != "" {
+		t.Fatalf("left event = %#v, want hidden address and refilled capacity", left)
+	}
+
+	promotedRecorder := performRequest(t, handler, http.MethodGet, "/v1/events/wingspan", "waitlisted-player", nil)
+	promoted := decodeJSON[eventResponse](t, promotedRecorder)
+	if promoted.MembershipState != "confirmed" || promoted.ConfirmedCount != 5 || promoted.ExactAddress != "600 Bloor St W" {
+		t.Fatalf("promoted event = %#v, want confirmed access", promoted)
+	}
+}
+
 func TestConfirmedPlayerCanSendMessage(t *testing.T) {
 	handler := newServer()
 	performRequest(t, handler, http.MethodPost, "/v1/events/wingspan/join", "dev-user", nil)

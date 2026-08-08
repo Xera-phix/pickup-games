@@ -108,8 +108,10 @@ describe('commitment actions', () => {
     expect(getCommitmentAction({ ...events[0], membershipState: 'pending' }, 'dev-user').label).toBe(
       'Cancel request',
     );
-    expect(getCommitmentAction({ ...events[0], membershipState: 'waitlisted' }, 'dev-user').label).toBe(
-      'Leave waitlist',
-    );
+    expect(getCommitmentAction({ ...events[0], membershipState: 'waitlisted' }, 'dev-user')).toMatchObject({
+      label: 'Leave waitlist',
+      notice: "You're on the waitlist",
+      operation: 'leave',
+    });
   });
 });

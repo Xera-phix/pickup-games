@@ -67,7 +67,7 @@ export default function EventDetailsScreen() {
         </View>
 
         {isCancelled ? <StateNotice title="This game was cancelled" body="The host closed this table. No new joins, messages, or seat decisions are available." /> : null}
-        {!isCancelled && action.notice ? <StateNotice tone="success" title={action.notice} body={event.membershipState === 'confirmed' || isHost ? 'The exact meeting point and table chat are unlocked.' : event.membershipState === 'pending' ? 'The host will review your seat request.' : 'A seat will open automatically if someone leaves.'} /> : null}
+        {!isCancelled && action.notice ? <StateNotice tone="success" title={action.notice} body={event.membershipState === 'confirmed' || isHost ? 'The exact meeting point and table chat are unlocked.' : event.membershipState === 'pending' ? 'The host will review your seat request.' : "You'll be added automatically if an eligible seat opens. Reopen this game to check your status."} /> : null}
         {commitment.isError ? <StateNotice tone="error" title="Commitment not changed" body={commitment.error.message} /> : null}
 
         <View style={styles.facts}>
