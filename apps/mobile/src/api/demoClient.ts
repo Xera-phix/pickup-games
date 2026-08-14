@@ -26,7 +26,7 @@ export class DemoApiClient implements ApiClient {
   private deletionRequest: AccountDeletionRequest | null = null;
   private profile: Profile = {
     id: DEMO_USER_ID,
-    displayName: 'Avery Morgan',
+    displayName: 'Luke Pan',
     neighborhood: 'The Annex',
     bio: 'Usually bringing a medium-weight strategy game and always happy to teach.',
     gamesPlayed: 18,

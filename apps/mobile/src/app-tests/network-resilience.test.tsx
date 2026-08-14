@@ -29,6 +29,9 @@ describe('network resilience', () => {
     );
 
     await waitFor(() => expect(screen.getByText('Games may be out of date')).toBeTruthy());
+    expect(screen.getByText('Play Store release pending')).toBeTruthy();
+    expect(screen.getByText('Stay tuned!')).toBeTruthy();
+    expect(screen.queryByText('Local demo')).toBeNull();
     expect(screen.getByText('Cascadia after work')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
   });
@@ -41,6 +44,7 @@ describe('network resilience', () => {
     );
 
     await waitFor(() => expect(screen.getByText('Discovery radius')).toBeTruthy());
+    expect(screen.queryByText('Demo mode is on')).toBeNull();
     expect(screen.getAllByText('Unavailable in this beta')).toHaveLength(2);
     expect(screen.getByLabelText('Push reminders').props.disabled).toBe(true);
     expect(screen.getByLabelText('Weekly email').props.disabled).toBe(true);

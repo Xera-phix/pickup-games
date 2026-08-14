@@ -14,7 +14,7 @@ import { MotionPressable } from '@/components/ui/MotionPressable';
 import { colors, fonts, radii, spacing } from '@/theme/tokens';
 
 export default function SettingsScreen() {
-  const { client, isDemoMode } = useApi();
+  const { client } = useApi();
   const queryClient = useQueryClient();
   const preferencesQuery = useQuery({ queryKey: ['preferences'], queryFn: () => client.getPreferences() });
   const updatePreferences = useMutation({
@@ -34,7 +34,6 @@ export default function SettingsScreen() {
     <SafeAreaView edges={['top']} style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.content}>
         <AppHeader title="Settings" eyebrow="Discovery and reminders" />
-        {isDemoMode ? <StateNotice title="Demo mode is on" body="Set EXPO_PUBLIC_API_URL to use your local or deployed Go API." /> : null}
         {preferencesQuery.isError ? <StateNotice tone="error" title="Settings could not load" body={preferencesQuery.error.message} /> : null}
         {preferencesQuery.isPending ? <LoadingState label="Loading your preferences…" /> : null}
         {preferences ? (

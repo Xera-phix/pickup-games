@@ -38,7 +38,7 @@ func NewMemoryStore() *MemoryStore {
 
 	profiles := map[string]domain.Profile{
 		"dev-user": {
-			ID: "dev-user", DisplayName: "Avery Morgan", Neighborhood: "The Annex",
+			ID: "dev-user", DisplayName: "Luke Pan", Neighborhood: "The Annex",
 			Bio:         "Usually bringing a medium-weight strategy game and always happy to teach.",
 			GamesPlayed: 18, GamesHosted: 4, ReliabilityPercent: 97,
 		},

@@ -37,7 +37,7 @@ export default function GamesScreen() {
         ListHeaderComponent={
           <View style={styles.headerContent}>
             <AppHeader title="Games near you" eyebrow="Toronto · within 5 km" onCreate={() => router.push('/host' as Href)} />
-            {isDemoMode ? <StateNotice title="Local demo" body="Everything works on this device. Connect the Go API when you are ready." /> : null}
+            {isDemoMode ? <StateNotice title="Play Store release pending" body="Stay tuned!" /> : null}
             {eventsQuery.isError && eventsQuery.data ? (
               <StateNotice tone="error" title="Games may be out of date" body={eventsQuery.error.message} actionLabel="Try again" onAction={eventsQuery.refetch} />
             ) : null}
