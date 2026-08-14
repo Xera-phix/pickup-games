@@ -2,6 +2,10 @@
 
 Pickup Games is an Expo app and Go API for finding and hosting nearby board-game tables. It runs with deterministic demo data or a zero-configuration in-memory API, and includes a Supabase/PostgreSQL production persistence path.
 
+**Recruiter demo:** [Open Pickup Games](https://xera-phix.github.io/pickup-games/)
+
+The public web demo uses deterministic on-device data. It requires no account, stores no real user data, and is rebuilt from `main` by the [Recruiter demo workflow](.github/workflows/pages.yml).
+
 ## Architecture
 
 ```text
@@ -55,6 +59,12 @@ npx serve dist
 ```
 
 The demo export clears Metro's transform cache before bundling so a previous development or production build cannot reuse JavaScript compiled for a different environment.
+
+### Publish The Recruiter Demo
+
+GitHub Pages publishes the demo at <https://xera-phix.github.io/pickup-games/> after each push to `main`. The workflow sets the Expo base path, runs the mobile security and source checks, generates concrete pages for every fixture event, and uploads the static export. It does not deploy the Go API or use Supabase.
+
+For a fork, enable **Settings > Pages > Source > GitHub Actions**, update `EXPO_BASE_URL` in `.github/workflows/pages.yml` to the fork's repository name, and update the demo URL above.
 
 ## Go API
 

@@ -149,3 +149,7 @@ export function createTorontoEvents(now = new Date()): GameEvent[] {
     },
   ];
 }
+
+export function getTorontoEventIds() {
+  return createTorontoEvents(new Date(0)).map((event) => event.id);
+}

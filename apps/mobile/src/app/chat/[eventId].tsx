@@ -13,9 +13,14 @@ import { AppHeader } from '@/components/layout/AppHeader';
 import { StateNotice } from '@/components/StateNotice';
 import { LoadingState } from '@/components/ui/LoadingState';
 import { MotionPressable } from '@/components/ui/MotionPressable';
+import { getTorontoEventIds } from '@/fixtures/toronto';
 import { colors, fonts, radii, spacing } from '@/theme/tokens';
 
 const timeFormatter = new Intl.DateTimeFormat('en-CA', { hour: 'numeric', minute: '2-digit' });
+
+export function generateStaticParams() {
+  return getTorontoEventIds().map((eventId) => ({ eventId }));
+}
 
 export default function ChatScreen() {
   const params = useLocalSearchParams<{ eventId: string }>();

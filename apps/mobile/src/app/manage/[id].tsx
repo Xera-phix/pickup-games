@@ -14,7 +14,12 @@ import { ActionButton } from '@/components/ui/ActionButton';
 import { LoadingState } from '@/components/ui/LoadingState';
 import { MotionPressable } from '@/components/ui/MotionPressable';
 import { formatEventWindow } from '@/domain/events';
+import { getTorontoEventIds } from '@/fixtures/toronto';
 import { colors, fonts, radii, spacing } from '@/theme/tokens';
+
+export function generateStaticParams() {
+  return getTorontoEventIds().map((id) => ({ id }));
+}
 
 export default function ManageEventScreen() {
   const params = useLocalSearchParams<{ id: string }>();
