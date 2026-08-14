@@ -1,6 +1,7 @@
 {
   "expo": {
     "name": "Pickup Games",
+    "description": "Find, join, and host welcoming board game tables near you.",
     "slug": "boardgame-findr",
     "owner": "lzqpns-team",
     "githubUrl": "https://github.com/Xera-phix/pickup-games",
@@ -9,25 +10,59 @@
     "icon": "./assets/images/icon.png",
     "scheme": "pickupgames",
     "userInterfaceStyle": "light",
+    "backgroundColor": "#F7F8FB",
+    "primaryColor": "#FFD84D",
     "ios": {
-      "icon": "./assets/expo.icon",
+      "icon": "./assets/images/icon.png",
       "bundleIdentifier": "com.xeraphix.pickupgames",
-      "buildNumber": "1"
+      "buildNumber": "1",
+      "supportsTablet": false,
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "privacyManifests": {
+        "NSPrivacyTracking": false,
+        "NSPrivacyTrackingDomains": [],
+        "NSPrivacyAccessedAPITypes": [
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": ["CA92.1"]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryFileTimestamp",
+            "NSPrivacyAccessedAPITypeReasons": ["0A2A.1", "3B52.1", "C617.1"]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryDiskSpace",
+            "NSPrivacyAccessedAPITypeReasons": ["85F4.1", "E174.1"]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategorySystemBootTime",
+            "NSPrivacyAccessedAPITypeReasons": ["35F9.1"]
+          }
+        ]
+      }
     },
     "android": {
       "package": "com.xeraphix.pickupgames",
       "versionCode": 1,
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.READ_CALENDAR",
+        "android.permission.WRITE_CALENDAR"
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#FFD84D",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
     },
     "web": {
       "output": "static",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/favicon.png",
+      "themeColor": "#FFD84D",
+      "backgroundColor": "#F7F8FB"
     },
     "plugins": [
       "expo-router",
@@ -39,14 +74,13 @@
           "imageWidth": 76
         }
       ],
-      "expo-image"
-      ,
+      "expo-image",
       [
         "expo-calendar",
         {
-          "calendarPermission": "Allow Pickup Games to add game plans to your calendar.",
-          "writeOnlyAccess": true,
-          "writeOnlyCalendarPermission": "Allow Pickup Games to add game plans to your calendar."
+          "calendarPermission": false,
+          "writeOnlyCalendarPermission": false,
+          "remindersPermission": false
         }
       ]
     ],

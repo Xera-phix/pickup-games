@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { ChevronRight, CircleUserRound, ShieldCheck } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useApi } from '@/api/provider';
@@ -33,24 +33,15 @@ export default function SettingsScreen() {
   return (
     <SafeAreaView edges={['top']} style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.content}>
-        <AppHeader title="Settings" eyebrow="Discovery and reminders" />
+        <AppHeader title="Settings" eyebrow="Discovery preferences" />
         {preferencesQuery.isError ? <StateNotice tone="error" title="Settings could not load" body={preferencesQuery.error.message} /> : null}
         {preferencesQuery.isPending ? <LoadingState label="Loading your preferences…" /> : null}
         {preferences ? (
           <LoadedContent>
             <View style={styles.group}>
-              <SettingRow label="Push reminders" body="Unavailable in this beta" value={preferences.pushReminders} disabled onChange={(value) => updatePreferences.mutate({ pushReminders: value })} />
-              <View style={styles.divider} />
-              <SettingRow label="Weekly email" body="Unavailable in this beta" value={preferences.emailSummaries} disabled onChange={(value) => updatePreferences.mutate({ emailSummaries: value })} />
-              <View style={styles.divider} />
               <View style={styles.choiceRow}>
                 <View style={styles.rowCopy}><Text style={styles.label}>Discovery radius</Text><Text style={styles.body}>How far to look from your area.</Text></View>
                 <SettingChoices label="Discovery radius" value={preferences.radiusKm} options={[2, 5, 10, 20]} format={(value) => `${value} km`} onChange={(radiusKm) => updatePreferences.mutate({ radiusKm })} />
-              </View>
-              <View style={styles.divider} />
-              <View style={styles.choiceRow}>
-                <View style={styles.rowCopy}><Text style={styles.label}>Reminder time</Text><Text style={styles.body}>How early to nudge you before a game.</Text></View>
-                <SettingChoices label="Reminder time" value={preferences.reminderMinutes} options={[30, 60, 120]} format={(value) => value < 60 ? `${value} min` : `${value / 60} hr`} onChange={(reminderMinutes) => updatePreferences.mutate({ reminderMinutes })} />
               </View>
             </View>
           </LoadedContent>
@@ -100,20 +91,10 @@ function SettingChoices({ label, value, options, format, onChange }: { label: st
   );
 }
 
-function SettingRow({ label, body, value, disabled = false, onChange }: { label: string; body: string; value: boolean; disabled?: boolean; onChange: (value: boolean) => void }) {
-  return (
-    <View style={styles.row}>
-      <View style={styles.rowCopy}><Text style={styles.label}>{label}</Text><Text style={styles.body}>{body}</Text></View>
-      <Switch accessibilityLabel={label} disabled={disabled} value={value} onValueChange={onChange} trackColor={{ false: colors.borderStrong, true: colors.teal }} thumbColor={colors.surface} />
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.canvas },
   content: { flexGrow: 1, gap: spacing.lg, padding: spacing.md, paddingBottom: spacing.xl },
   group: { overflow: 'hidden', borderWidth: 1, borderColor: colors.border, borderRadius: radii.medium, backgroundColor: colors.surface },
-  row: { minHeight: 76, flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.sm },
   choiceRow: { gap: spacing.sm, padding: spacing.sm },
   rowCopy: { minWidth: 0, flex: 1, gap: 3 },
   label: { color: colors.ink, fontFamily: fonts.semibold, fontSize: 15, lineHeight: 20 },

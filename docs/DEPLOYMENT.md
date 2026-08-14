@@ -187,6 +187,8 @@ Linking EAS and entering values requires the owner account. `EXPO_PUBLIC_*` valu
 
 The repository does not auto-submit a public release. Submission credentials, store metadata, privacy answers, tester groups, and review promotion remain owner actions.
 
+For iOS metadata, native privacy configuration, rejection gates, and the exact production build sequence, use [APP-STORE-READINESS.md](APP-STORE-READINESS.md).
+
 ## Smoke Tests
 
 Use owner-supplied values. Do not put bearer tokens in shell history, screenshots, or issue reports.

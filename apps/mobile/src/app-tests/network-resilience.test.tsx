@@ -36,7 +36,7 @@ describe('network resilience', () => {
     expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
   });
 
-  it('labels unconfigured reminder channels unavailable and disables their controls', async () => {
+  it('shows configured discovery preferences without dormant reminder controls', async () => {
     const screen = await render(
       <AppProvider client={new DemoApiClient()} queryClient={createTestQueryClient()}>
         <SettingsScreen />
@@ -45,8 +45,8 @@ describe('network resilience', () => {
 
     await waitFor(() => expect(screen.getByText('Discovery radius')).toBeTruthy());
     expect(screen.queryByText('Demo mode is on')).toBeNull();
-    expect(screen.getAllByText('Unavailable in this beta')).toHaveLength(2);
-    expect(screen.getByLabelText('Push reminders').props.disabled).toBe(true);
-    expect(screen.getByLabelText('Weekly email').props.disabled).toBe(true);
+    expect(screen.queryByLabelText('Push reminders')).toBeNull();
+    expect(screen.queryByLabelText('Weekly email')).toBeNull();
+    expect(screen.queryByLabelText('Reminder time')).toBeNull();
   });
 });

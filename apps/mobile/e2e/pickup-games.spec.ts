@@ -162,7 +162,7 @@ test('tab and detail navigation stays responsive with reduced motion support', a
   const destinations = [
     { tab: 'Messages', marker: 'Confirmed game chats' },
     { tab: 'Profile', marker: 'Your public player card' },
-    { tab: 'Settings', marker: 'Discovery and reminders' },
+    { tab: 'Settings', marker: 'Discovery preferences' },
     { tab: 'Games', marker: 'Toronto · within 5 km' },
   ];
 
@@ -250,9 +250,9 @@ test('renaming a profile updates existing hosted games', async ({ page }) => {
 
 test('safety and account controls complete their guarded workflows', async ({ page }) => {
   await page.getByRole('tab', { name: 'Settings' }).click();
-  await expect(page.getByText('Unavailable in this beta')).toHaveCount(2);
-  await expect(page.getByRole('switch', { name: 'Push reminders' })).toBeDisabled();
-  await expect(page.getByRole('switch', { name: 'Weekly email' })).toBeDisabled();
+  await expect(page.getByText('Discovery radius')).toBeVisible();
+  await expect(page.getByRole('switch', { name: 'Push reminders' })).toHaveCount(0);
+  await expect(page.getByRole('switch', { name: 'Weekly email' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Open safety controls' }).click();
 
   await expect(page.getByText('Private player controls')).toBeVisible();

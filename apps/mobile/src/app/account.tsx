@@ -83,7 +83,7 @@ export default function AccountScreen() {
             <View accessibilityRole="summary" style={styles.confirmation}>
               <View style={styles.sectionCopy}>
                 <Text style={styles.confirmationTitle}>Send a deletion request?</Text>
-                <Text style={styles.sectionBody}>You can keep using Pickup Games while the request is pending. The beta team must verify and process it.</Text>
+                <Text style={styles.sectionBody}>You can keep using Pickup Games while the request is pending. Check this screen for status updates.</Text>
               </View>
               <View style={styles.confirmationActions}>
                 <View style={styles.action}><ActionButton variant="secondary" label="Keep account" onPress={() => setConfirmingDeletion(false)} /></View>
