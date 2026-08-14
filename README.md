@@ -46,6 +46,16 @@ npm ci
 EXPO_PUBLIC_APP_ENV=demo npm run web
 ```
 
+To build and preview the static demo without relying on shell-specific environment syntax:
+
+```bash
+cd apps/mobile
+npm run export:web:demo
+npx serve dist
+```
+
+The demo export clears Metro's transform cache before bundling so a previous development or production build cannot reuse JavaScript compiled for a different environment.
+
 ## Go API
 
 With no `DATABASE_URL`, the API starts with `MemoryStore` and seeded Toronto data.

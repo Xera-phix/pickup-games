@@ -67,6 +67,7 @@
     "test:security-audit": "node --test ./scripts/audit-dependencies.test.mjs",
     "security:audit": "npm run test:security-audit && node ./scripts/audit-dependencies.mjs",
     "config:check": "expo config --type public",
+    "export:web:demo": "node ./scripts/export-web-demo.mjs",
     "check": "npm run typecheck && npm run lint && npm run test:ci && npm run config:check && npm run export:web"
   },
   "private": true
