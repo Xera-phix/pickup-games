@@ -18,14 +18,14 @@ Expo (web/iOS/Android)
 ```
 
 - `apps/mobile`: Expo Router client with its own npm lockfile.
-- `services/api`: Go 1.25.12 HTTP service and Store implementations.
+- `services/api`: Go 1.25.13 HTTP service and Store implementations.
 - `supabase/migrations`: Supabase schema, constraints, indexes, grants, and RLS.
 - `docker-compose.yml`: API-only local container stack. It deliberately does not label ordinary PostgreSQL as Supabase.
 
 ## Prerequisites
 
 - Node.js 20 or newer and npm.
-- Go 1.25.12 or newer for local API development.
+- Go 1.25.13 or newer for local API development.
 - Docker Desktop or Docker Engine with Compose for container use.
 - A Supabase project and Supabase CLI only for the production database path.
 
