@@ -2,7 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import type { Href } from 'expo-router';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Clock3, LockKeyhole, MapPin, MessageCircle, ShieldCheck, UsersRound } from 'lucide-react-native';
+import { Bookmark, CalendarDays, Clock3, LockKeyhole, MapPin, MessageCircle, Navigation, Share2, ShieldCheck, UsersRound } from 'lucide-react-native';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -14,6 +15,8 @@ import { StateNotice } from '@/components/StateNotice';
 import { ActionButton } from '@/components/ui/ActionButton';
 import { LoadingState } from '@/components/ui/LoadingState';
 import { formatEventWindow, getCommitmentAction } from '@/domain/events';
+import { addEventToCalendar, openEventDirections, shareEvent } from '@/features/events/eventActions';
+import { useSavedEvents } from '@/features/saved-events/useSavedEvents';
 import { getEventArtwork } from '@/fixtures/artwork';
 import { getTorontoEventIds } from '@/fixtures/toronto';
 import { colors, fonts, radii, spacing } from '@/theme/tokens';
@@ -28,10 +31,16 @@ export default function EventDetailsScreen() {
   const { client } = useApi();
   const { userId } = useIdentity();
   const queryClient = useQueryClient();
+  const { isSaved, toggleSaved, togglingEventId } = useSavedEvents();
+  const [confirmingLeave, setConfirmingLeave] = useState(false);
+  const [utilityError, setUtilityError] = useState('');
   const eventQuery = useQuery({ queryKey: queryKeys.event(eventId), queryFn: () => client.getEvent(eventId), enabled: Boolean(eventId) });
   const commitment = useMutation({
     mutationFn: async (operation: 'join' | 'leave') => operation === 'join' ? client.joinEvent(eventId) : client.leaveEvent(eventId),
-    onSuccess: (event) => updateEventCache(queryClient, event),
+    onSuccess: (event) => {
+      setConfirmingLeave(false);
+      updateEventCache(queryClient, event);
+    },
   });
   const event = eventQuery.data;
 
@@ -57,7 +66,20 @@ export default function EventDetailsScreen() {
       router.push({ pathname: '/manage/[id]', params: { id: eventId } } as Href);
       return;
     }
+    if (action.operation === 'leave') {
+      setConfirmingLeave(true);
+      return;
+    }
     commitment.mutate(action.operation);
+  }
+
+  async function runUtility(operation: () => Promise<unknown>, failureMessage: string) {
+    setUtilityError('');
+    try {
+      await operation();
+    } catch {
+      setUtilityError(failureMessage);
+    }
   }
 
   return (
@@ -82,6 +104,17 @@ export default function EventDetailsScreen() {
         </View>
 
         {!event.exactAddress ? <StateNotice title="Exact address protected" body="The meeting address appears after your seat is confirmed." /> : null}
+        {utilityError ? <StateNotice tone="error" title="Action unavailable" body={utilityError} /> : null}
+
+        <View style={styles.planning}>
+          <Text style={styles.sectionTitle}>Plan this game</Text>
+          <View style={styles.utilityGrid}>
+            <View style={styles.utilityButton}><ActionButton variant="secondary" label={isSaved(event.id) ? 'Saved' : 'Save'} icon={<Bookmark color={colors.ink} fill={isSaved(event.id) ? colors.yellow : 'transparent'} size={18} />} loading={togglingEventId === event.id} onPress={() => toggleSaved(event.id)} /></View>
+            <View style={styles.utilityButton}><ActionButton variant="secondary" label="Share" icon={<Share2 color={colors.ink} size={18} />} onPress={() => runUtility(() => shareEvent(event), 'Sharing could not open on this device.')} /></View>
+            <View style={styles.utilityButton}><ActionButton variant="secondary" label="Directions" icon={<Navigation color={colors.ink} size={18} />} onPress={() => runUtility(() => openEventDirections(event), 'Directions could not open on this device.')} /></View>
+            <View style={styles.utilityButton}><ActionButton variant="secondary" label="Calendar" icon={<CalendarDays color={colors.ink} size={18} />} onPress={() => runUtility(() => addEventToCalendar(event), 'The calendar editor could not open on this device.')} /></View>
+          </View>
+        </View>
 
         <View style={styles.host}>
           <View style={styles.avatar}><Text style={styles.avatarText}>{event.host.name.slice(0, 1)}</Text></View>
@@ -92,7 +125,15 @@ export default function EventDetailsScreen() {
           <ShieldCheck color={colors.green} size={20} strokeWidth={2.3} />
         </View>
       </ScrollView>
-      {!isCancelled ? (
+      {!isCancelled && confirmingLeave ? (
+        <View style={styles.confirmationFooter}>
+          <Text style={styles.confirmationText}>{event.membershipState === 'confirmed' ? 'Leave this table? Your seat may be offered to the next player.' : 'Remove this request? You will lose your current place.'}</Text>
+          <View style={styles.confirmationActions}>
+            <View style={styles.footerButton}><ActionButton variant="secondary" label="Keep my spot" onPress={() => setConfirmingLeave(false)} /></View>
+            <View style={styles.footerButton}><ActionButton variant="danger" label={action.label} loading={commitment.isPending} onPress={() => commitment.mutate('leave')} /></View>
+          </View>
+        </View>
+      ) : !isCancelled ? (
         <View style={styles.footer}>
           {canChat ? <View style={styles.footerButton}><ActionButton variant="secondary" label="Open chat" icon={<MessageCircle color={colors.ink} size={19} />} onPress={() => router.push({ pathname: '/chat/[eventId]', params: { eventId: event.id } } as Href)} /></View> : <LockKeyhole color={colors.teal} size={20} />}
           <View style={styles.footerButton}><ActionButton label={action.label} loading={commitment.isPending} onPress={handleCommitment} variant={action.operation === 'leave' ? 'secondary' : 'primary'} /></View>
@@ -116,6 +157,7 @@ const styles = StyleSheet.create({
   window: { color: colors.coralDark, fontFamily: fonts.bold, fontSize: 14, lineHeight: 19 },
   title: { color: colors.ink, fontFamily: fonts.displayBold, fontSize: 25, lineHeight: 30 },
   description: { color: colors.inkMuted, fontFamily: fonts.body, fontSize: 15, lineHeight: 22 },
+  sectionTitle: { color: colors.ink, fontFamily: fonts.bold, fontSize: 15, lineHeight: 20 },
   facts: { gap: spacing.md },
   fact: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
   factCopy: { minWidth: 0, flex: 1, gap: 2 },
@@ -127,6 +169,12 @@ const styles = StyleSheet.create({
   hostCopy: { minWidth: 0, flex: 1, gap: 2 },
   hostLabel: { color: colors.ink, fontFamily: fonts.semibold, fontSize: 14 },
   hostMeta: { color: colors.inkMuted, fontFamily: fonts.body, fontSize: 12 },
+  planning: { gap: spacing.sm },
+  utilityGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  utilityButton: { minWidth: 138, flexGrow: 1, flexBasis: '44%' },
   footer: { minHeight: 78, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.surface },
   footerButton: { flex: 1 },
+  confirmationFooter: { gap: spacing.sm, padding: spacing.sm, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.surface },
+  confirmationText: { color: colors.ink, fontFamily: fonts.semibold, fontSize: 13, lineHeight: 18 },
+  confirmationActions: { flexDirection: 'row', gap: spacing.sm },
 });

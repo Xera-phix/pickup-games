@@ -48,3 +48,5 @@ export type EventFilters = {
   teachingLevel?: string;
   dateWindow?: 'tonight' | 'tomorrow' | 'weekend';
 };
+
+export type EventSort = 'soonest' | 'closest' | 'openSeats';

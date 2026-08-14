@@ -1,4 +1,4 @@
-import { render, waitFor } from '@testing-library/react-native';
+import { fireEvent, render, waitFor } from '@testing-library/react-native';
 
 import { DemoApiClient } from '@/api/demoClient';
 import { AppProvider } from '@/api/provider';
@@ -51,6 +51,36 @@ describe('viewer-specific screens', () => {
 
     await waitFor(() => expect(screen.getByRole('button', { name: 'Manage game' })).toBeTruthy());
     expect(screen.getByRole('button', { name: 'Open chat' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Save' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Share' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Directions' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Calendar' })).toBeTruthy();
+  });
+
+  it('confirms before releasing a confirmed seat', async () => {
+    const client = new DemoApiClient();
+    const event = {
+      ...hostedEvent(),
+      host: { id: 'host-42', name: 'Morgan Lee', gamesHosted: 3, reliabilityPercent: 96 },
+      membershipState: 'confirmed' as const,
+      attendeeIds: ['host-42', viewerId],
+    };
+    jest.spyOn(client, 'getEvent').mockResolvedValue(event);
+    const leaveEvent = jest.spyOn(client, 'leaveEvent').mockResolvedValue({ ...event, membershipState: 'left' });
+
+    const screen = await render(
+      <AppProvider client={client} queryClient={createTestQueryClient()}>
+        <EventDetailsScreen />
+      </AppProvider>,
+    );
+
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Leave game' })).toBeTruthy());
+    await fireEvent.press(screen.getByRole('button', { name: 'Leave game' }));
+    expect(leaveEvent).not.toHaveBeenCalled();
+    expect(screen.getByText('Leave this table? Your seat may be offered to the next player.')).toBeTruthy();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Leave game' }));
+    await waitFor(() => expect(leaveEvent).toHaveBeenCalledWith('viewer-event'));
   });
 
   it('explains automatic promotion without promising a notification', async () => {

@@ -12,6 +12,7 @@ export const queryKeys = {
   preferences: ['preferences'] as const,
   blocks: ['blocks'] as const,
   accountDeletion: ['account-deletion'] as const,
+  savedEvents: ['saved-events'] as const,
 };
 
 export function updateEventCache(queryClient: QueryClient, event: GameEvent) {

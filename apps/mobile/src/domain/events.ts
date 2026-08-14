@@ -1,4 +1,4 @@
-import type { EventFilters, GameEvent } from './models';
+import type { EventFilters, EventSort, GameEvent } from './models';
 
 const TORONTO_TIME_ZONE = 'America/Toronto';
 
@@ -127,4 +127,19 @@ export function formatEventWindow(event: GameEvent, now = new Date()) {
   }
 
   return `${dayLabel}, ${timeFormatter.format(startsAt)} · Ends ${timeFormatter.format(endsAt)}`;
+}
+
+export function sortEvents(events: GameEvent[], sort: EventSort) {
+  return [...events].sort((left, right) => {
+    if (sort === 'closest') return left.distanceKm - right.distanceKm;
+    if (sort === 'openSeats') {
+      const seatDifference = (right.capacity - right.confirmedCount) - (left.capacity - left.confirmedCount);
+      return seatDifference || new Date(left.startsAt).getTime() - new Date(right.startsAt).getTime();
+    }
+    return new Date(left.startsAt).getTime() - new Date(right.startsAt).getTime();
+  });
+}
+
+export function countActiveFilters(filters: EventFilters) {
+  return Object.values(filters).filter((value) => value !== undefined && value !== '').length;
 }

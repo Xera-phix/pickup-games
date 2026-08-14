@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { Href } from 'expo-router';
 import { router } from 'expo-router';
 import { Minus, Plus } from 'lucide-react-native';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -16,6 +16,7 @@ import { ActionButton } from '@/components/ui/ActionButton';
 import { MotionPressable } from '@/components/ui/MotionPressable';
 import type { GameEvent } from '@/domain/models';
 import { type HostEventErrors, validateHostEvent } from '@/domain/validation';
+import { clearHostEventDraft, getHostEventDraft, type HostEventDraft, saveHostEventDraft } from '@/features/hosting/draftStorage';
 import { colors, fonts, radii, spacing } from '@/theme/tokens';
 
 function initialDate() {
@@ -29,39 +30,96 @@ function toIsoDate(date: string, time: string) {
   return Number.isNaN(value.getTime()) ? '' : value.toISOString();
 }
 
+function createInitialDraft(): Omit<HostEventDraft, 'form'> & { form: CreateEventInput } {
+  const date = initialDate();
+  const time = '19:00';
+  return {
+    date,
+    time,
+    form: {
+      game: '',
+      title: '',
+      description: '',
+      startsAt: toIsoDate(date, time),
+      durationMinutes: 90,
+      neighborhood: 'The Annex',
+      venueName: '',
+      exactAddress: '',
+      capacity: 4,
+      admissionPolicy: 'instant',
+      difficulty: 'Easy to learn',
+      teachingLevel: 'Rules taught',
+    },
+  };
+}
+
 export default function HostEventScreen() {
   const { client } = useApi();
   const queryClient = useQueryClient();
-  const [date, setDate] = useState(initialDate);
-  const [time, setTime] = useState('19:00');
+  const [initialDraft] = useState(createInitialDraft);
+  const [date, setDate] = useState(initialDraft.date);
+  const [time, setTime] = useState(initialDraft.time);
   const [errors, setErrors] = useState<HostEventErrors>({});
+  const [draftDirty, setDraftDirty] = useState(false);
+  const [draftStatus, setDraftStatus] = useState<'loading' | 'idle' | 'restored' | 'saved' | 'error'>('loading');
   const fieldRefs = useRef<Partial<Record<keyof CreateEventInput, TextInput | null>>>({});
-  const [form, setForm] = useState<CreateEventInput>({
-    game: '',
-    title: '',
-    description: '',
-    startsAt: toIsoDate(initialDate(), '19:00'),
-    durationMinutes: 90,
-    neighborhood: 'The Annex',
-    venueName: '',
-    exactAddress: '',
-    capacity: 4,
-    admissionPolicy: 'instant',
-    difficulty: 'Easy to learn',
-    teachingLevel: 'Rules taught',
-  });
+  const [form, setForm] = useState<CreateEventInput>(initialDraft.form);
   const createEvent = useMutation({
-    mutationFn: () => client.createEvent(form),
+    mutationFn: async () => {
+      const event = await client.createEvent(form);
+      await clearHostEventDraft().catch(() => undefined);
+      return event;
+    },
     onSuccess: (event) => {
+      setDraftDirty(false);
       queryClient.setQueryData<GameEvent[]>(queryKeys.events, (events) => [...(events ?? []), event]);
       updateEventCache(queryClient, event);
       router.replace({ pathname: '/event/[id]', params: { id: event.id } } as Href);
     },
   });
 
+  useEffect(() => {
+    let active = true;
+    void getHostEventDraft().then((draft) => {
+      if (!active) return;
+      if (draft) {
+        setDate(draft.date);
+        setTime(draft.time);
+        setForm({ ...draft.form, exactAddress: '' });
+        setDraftStatus('restored');
+      } else {
+        setDraftStatus('idle');
+      }
+    });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!draftDirty) return;
+    const timer = setTimeout(() => {
+      void saveHostEventDraft({ date, time, form })
+        .then(() => setDraftStatus('saved'))
+        .catch(() => setDraftStatus('error'));
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [date, draftDirty, form, time]);
+
   function update<K extends keyof CreateEventInput>(key: K, value: CreateEventInput[K]) {
     setForm((current) => ({ ...current, [key]: value }));
+    setDraftDirty(true);
+    setDraftStatus('idle');
     if (errors[key]) setErrors((current) => ({ ...current, [key]: undefined }));
+  }
+
+  function discardDraft() {
+    const next = createInitialDraft();
+    setDate(next.date);
+    setTime(next.time);
+    setForm(next.form);
+    setErrors({});
+    setDraftDirty(false);
+    setDraftStatus('idle');
+    void clearHostEventDraft();
   }
 
   function updateStart(nextDate: string, nextTime: string) {
@@ -86,6 +144,8 @@ export default function HostEventScreen() {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.keyboard}>
         <View style={styles.header}><AppHeader title="Host a game" eyebrow="Create a Toronto table" onBack={router.back} /></View>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+          {draftStatus === 'restored' || draftStatus === 'saved' ? <StateNotice title={draftStatus === 'restored' ? 'Draft restored' : 'Draft saved'} body="Your unfinished listing stays on this device." actionLabel="Start over" onAction={discardDraft} /> : null}
+          {draftStatus === 'error' ? <StateNotice tone="error" title="Draft not saved" body="Keep this screen open while you finish your listing." /> : null}
           <FormField ref={(field) => { fieldRefs.current.game = field; }} label="Game" placeholder="Wingspan" value={form.game} error={errors.game} onChangeText={(value) => update('game', value)} />
           <FormField ref={(field) => { fieldRefs.current.title = field; }} label="Table name" placeholder="Wingspan at Snakes & Lattes" value={form.title} error={errors.title} onChangeText={(value) => update('title', value)} />
           <FormField ref={(field) => { fieldRefs.current.description = field; }} label="What should players expect?" placeholder="New players are welcome. I will teach the base game." value={form.description} error={errors.description} onChangeText={(value) => update('description', value)} multiline maxLength={400} />

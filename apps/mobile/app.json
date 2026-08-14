@@ -40,6 +40,15 @@
         }
       ],
       "expo-image"
+      ,
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "Allow Pickup Games to add game plans to your calendar.",
+          "writeOnlyAccess": true,
+          "writeOnlyCalendarPermission": "Allow Pickup Games to add game plans to your calendar."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

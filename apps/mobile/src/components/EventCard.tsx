@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { MapPin, ShieldCheck } from 'lucide-react-native';
+import { Bookmark, MapPin, ShieldCheck } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { MotionPressable } from '@/components/ui/MotionPressable';
@@ -12,71 +12,89 @@ type EventCardProps = {
   event: GameEvent;
   now?: Date;
   onPress: () => void;
+  saved?: boolean;
+  saving?: boolean;
+  onToggleSaved?: () => void;
 };
 
-export function EventCard({ event, now, onPress }: EventCardProps) {
+export function EventCard({ event, now, onPress, saved = false, saving = false, onToggleSaved }: EventCardProps) {
   const [startLabel, endLabel] = formatEventWindow(event, now).split(' · ');
   const openSeats = Math.max(0, event.capacity - event.confirmedCount);
   const seatLabel = openSeats === 0 ? 'Waitlist' : `${openSeats} ${openSeats === 1 ? 'seat' : 'seats'}`;
 
   return (
-    <MotionPressable
-      accessibilityRole="button"
-      accessibilityLabel={`View ${event.title}`}
-      onPress={onPress}
-      pressedOpacity={0.92}
-      pressedScale={0.99}
-      style={styles.card}
-    >
-      <View style={styles.artworkWrap}>
-        <Image
-          source={getEventArtwork(event.imageKey)}
-          contentFit="cover"
-          loading="eager"
-          transition={160}
-          style={styles.artwork}
-          accessibilityLabel={`${event.game} board game table`}
-        />
-        <View style={styles.distanceBadge}>
-          <MapPin size={11} color={colors.ink} strokeWidth={2.4} />
-          <Text style={styles.distanceText}>{event.distanceKm.toFixed(1)} km</Text>
-        </View>
-      </View>
-
-      <View style={styles.content}>
-        <View style={styles.metaRow}>
-          <View style={styles.timeGroup}>
-            <Text style={styles.startTime}>{startLabel}</Text>
-            <Text style={styles.endTime}>{endLabel}</Text>
-          </View>
-          <View style={[styles.seatBadge, openSeats === 0 && styles.waitlistBadge]}>
-            <Text style={[styles.seatText, openSeats === 0 && styles.waitlistText]}>{seatLabel}</Text>
+    <View style={styles.card}>
+      <MotionPressable
+        accessibilityRole="button"
+        accessibilityLabel={`View ${event.title}`}
+        onPress={onPress}
+        pressedOpacity={0.92}
+        pressedScale={0.99}
+        style={styles.cardBody}
+      >
+        <View style={styles.artworkWrap}>
+          <Image
+            source={getEventArtwork(event.imageKey)}
+            contentFit="cover"
+            loading="eager"
+            transition={160}
+            style={styles.artwork}
+            accessibilityLabel={`${event.game} board game table`}
+          />
+          <View style={styles.distanceBadge}>
+            <MapPin size={11} color={colors.ink} strokeWidth={2.4} />
+            <Text style={styles.distanceText}>{event.distanceKm.toFixed(1)} km</Text>
           </View>
         </View>
 
-        <Text numberOfLines={2} style={styles.title}>{event.title}</Text>
-        <Text numberOfLines={1} style={styles.detail}>
-          {event.difficulty} · {event.teachingLevel}
-        </Text>
-
-        <View style={styles.hostRow}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{event.host.name.slice(0, 1)}</Text>
+        <View style={styles.content}>
+          <View style={styles.metaRow}>
+            <View style={styles.timeGroup}>
+              <Text style={styles.startTime}>{startLabel}</Text>
+              <Text style={styles.endTime}>{endLabel}</Text>
+            </View>
+            <View style={[styles.seatBadge, openSeats === 0 && styles.waitlistBadge]}>
+              <Text style={[styles.seatText, openSeats === 0 && styles.waitlistText]}>{seatLabel}</Text>
+            </View>
           </View>
-          <Text numberOfLines={1} style={styles.hostText}>
-            {event.host.name} · {event.host.gamesHosted} hosted
+
+          <Text numberOfLines={2} style={styles.title}>{event.title}</Text>
+          <Text numberOfLines={1} style={styles.detail}>
+            {event.difficulty} · {event.teachingLevel}
           </Text>
-          <ShieldCheck size={14} color={colors.green} strokeWidth={2.4} />
+
+          <View style={styles.hostRow}>
+            <View style={styles.avatar}>
+              <Text style={styles.avatarText}>{event.host.name.slice(0, 1)}</Text>
+            </View>
+            <Text numberOfLines={1} style={styles.hostText}>
+              {event.host.name} · {event.host.gamesHosted} hosted
+            </Text>
+            <ShieldCheck size={14} color={colors.green} strokeWidth={2.4} />
+          </View>
         </View>
-      </View>
-    </MotionPressable>
+      </MotionPressable>
+      {onToggleSaved ? (
+        <MotionPressable
+          accessibilityRole="button"
+          accessibilityLabel={`${saved ? 'Remove saved' : 'Save'} ${event.title}`}
+          accessibilityState={{ selected: saved, busy: saving }}
+          disabled={saving}
+          onPress={onToggleSaved}
+          pressedScale={0.94}
+          style={[styles.saveButton, saved && styles.saveButtonActive]}
+        >
+          <Bookmark color={colors.ink} fill={saved ? colors.yellow : 'transparent'} size={19} strokeWidth={2.3} />
+        </MotionPressable>
+      ) : null}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
     minHeight: 152,
-    flexDirection: 'row',
+    position: 'relative',
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: colors.border,
@@ -84,6 +102,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     ...shadows.card,
   },
+  cardBody: { minHeight: 152, flex: 1, flexDirection: 'row' },
   artworkWrap: { position: 'relative', width: 118, backgroundColor: colors.tealSoft },
   artwork: { width: '100%', height: '100%' },
   distanceBadge: {
@@ -114,4 +133,6 @@ const styles = StyleSheet.create({
   avatar: { width: 24, height: 24, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: colors.teal },
   avatarText: { color: colors.surface, fontFamily: fonts.bold, fontSize: 11 },
   hostText: { minWidth: 0, flex: 1, color: colors.inkMuted, fontFamily: fonts.medium, fontSize: 11 },
+  saveButton: { position: 'absolute', top: spacing.xs, left: 70, width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.borderStrong, borderRadius: 20, backgroundColor: colors.surface },
+  saveButtonActive: { borderColor: colors.ink, backgroundColor: colors.yellowSoft },
 });

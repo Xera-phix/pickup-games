@@ -11,17 +11,28 @@ import { EventCard } from '@/components/EventCard';
 import { SearchAndFilters } from '@/components/SearchAndFilters';
 import { StateNotice } from '@/components/StateNotice';
 import { EventListSkeleton } from '@/components/ui/LoadingState';
-import { filterEvents } from '@/domain/events';
+import { countActiveFilters, filterEvents, sortEvents } from '@/domain/events';
 import { useDiscoveryFilters } from '@/features/discovery/DiscoveryProvider';
+import { useSavedEvents } from '@/features/saved-events/useSavedEvents';
 import { colors, spacing } from '@/theme/tokens';
 
 export default function GamesScreen() {
   const { client, isDemoMode } = useApi();
   const [query, setQuery] = useState('');
   const deferredQuery = useDeferredValue(query);
-  const { filters, setFilters } = useDiscoveryFilters();
+  const { filters, setFilters, sort, setSort, savedOnly, setSavedOnly } = useDiscoveryFilters();
+  const { savedEventIds, isSaved, toggleSaved, togglingEventId } = useSavedEvents();
   const eventsQuery = useQuery({ queryKey: ['events'], queryFn: () => client.listEvents() });
-  const events = filterEvents(eventsQuery.data ?? [], { ...filters, query: deferredQuery });
+  const filteredEvents = filterEvents(eventsQuery.data ?? [], { ...filters, query: deferredQuery });
+  const events = sortEvents(savedOnly ? filteredEvents.filter((event) => savedEventIds.includes(event.id)) : filteredEvents, sort);
+  const activeFilterCount = countActiveFilters(filters) + (savedOnly ? 1 : 0);
+
+  function resetDiscovery() {
+    setQuery('');
+    setFilters({});
+    setSavedOnly(false);
+    setSort('soonest');
+  }
 
   return (
     <SafeAreaView edges={['top']} style={styles.safeArea}>
@@ -29,7 +40,7 @@ export default function GamesScreen() {
         data={events}
         keyExtractor={(event) => event.id}
         renderItem={({ item }) => (
-          <EventCard event={item} onPress={() => router.push({ pathname: '/event/[id]', params: { id: item.id } } as Href)} />
+          <EventCard event={item} saved={isSaved(item.id)} saving={togglingEventId === item.id} onToggleSaved={() => toggleSaved(item.id)} onPress={() => router.push({ pathname: '/event/[id]', params: { id: item.id } } as Href)} />
         )}
         refreshControl={<RefreshControl refreshing={eventsQuery.isRefetching} onRefresh={eventsQuery.refetch} tintColor={colors.teal} />}
         contentContainerStyle={styles.content}
@@ -41,7 +52,7 @@ export default function GamesScreen() {
             {eventsQuery.isError && eventsQuery.data ? (
               <StateNotice tone="error" title="Games may be out of date" body={eventsQuery.error.message} actionLabel="Try again" onAction={eventsQuery.refetch} />
             ) : null}
-            <SearchAndFilters query={query} filters={filters} onQueryChange={setQuery} onFiltersChange={setFilters} onOpenFilters={() => router.push('/filters' as Href)} />
+            <SearchAndFilters query={query} filters={filters} sort={sort} savedOnly={savedOnly} resultCount={events.length} activeFilterCount={activeFilterCount} onQueryChange={setQuery} onFiltersChange={setFilters} onSortChange={setSort} onSavedOnlyChange={setSavedOnly} onOpenFilters={() => router.push('/filters' as Href)} />
           </View>
         }
         ListEmptyComponent={
@@ -50,7 +61,7 @@ export default function GamesScreen() {
           ) : eventsQuery.isPending ? (
             <EventListSkeleton />
           ) : (
-            <StateNotice title="No matching games" body="Clear a filter or try another game or neighborhood." />
+            <StateNotice title={savedOnly ? 'No saved games match' : 'No matching games'} body={savedOnly ? 'Save a table or reset discovery to see all nearby games.' : 'Clear a filter or try another game or neighborhood.'} actionLabel="Reset discovery" onAction={resetDiscovery} />
           )
         }
       />

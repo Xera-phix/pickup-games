@@ -49,10 +49,14 @@ test('named discovery controls receive visible keyboard focus in reading order',
     page.getByRole('button', { name: 'Host a game' }),
     page.getByRole('textbox', { name: 'Search games' }),
     page.getByRole('button', { name: 'Open all filters' }),
+    page.getByRole('button', { name: 'Saved' }),
     page.getByRole('button', { name: 'Tonight' }),
     page.getByRole('button', { name: 'Under 2 hr' }),
     page.getByRole('button', { name: 'Beginner' }),
     page.getByRole('button', { name: '2+ seats' }),
+    page.getByRole('tab', { name: 'Soonest' }),
+    page.getByRole('tab', { name: 'Closest' }),
+    page.getByRole('tab', { name: 'Open seats' }),
   ];
 
   for (const control of controls) {

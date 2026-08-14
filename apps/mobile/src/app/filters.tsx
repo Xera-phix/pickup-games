@@ -1,4 +1,7 @@
+import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
+import { queryKeys } from '@/api/cache';
+import { useApi } from '@/api/provider';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -7,12 +10,16 @@ import { ActionButton } from '@/components/ui/ActionButton';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { MotionPressable } from '@/components/ui/MotionPressable';
 import type { EventFilters } from '@/domain/models';
+import { filterEvents } from '@/domain/events';
 import { useDiscoveryFilters } from '@/features/discovery/DiscoveryProvider';
 import { colors, fonts, radii, spacing } from '@/theme/tokens';
 
 export default function FiltersScreen() {
+  const { client } = useApi();
   const { filters, setFilters } = useDiscoveryFilters();
   const [draft, setDraft] = useState<EventFilters>(filters);
+  const eventsQuery = useQuery({ queryKey: queryKeys.events, queryFn: () => client.listEvents() });
+  const resultCount = eventsQuery.data ? filterEvents(eventsQuery.data, draft).length : undefined;
 
   function applyFilters() {
     setFilters(draft);
@@ -80,7 +87,7 @@ export default function FiltersScreen() {
       </ScrollView>
       <View style={styles.footer}>
         <MotionPressable accessibilityRole="button" onPress={() => setDraft({})} pressedScale={0.97} style={styles.clear}><Text style={styles.clearText}>Clear all</Text></MotionPressable>
-        <View style={styles.apply}><ActionButton label="Show games" onPress={applyFilters} /></View>
+        <View style={styles.apply}><ActionButton label={resultCount === undefined ? 'Show games' : `Show ${resultCount} ${resultCount === 1 ? 'game' : 'games'}`} onPress={applyFilters} /></View>
       </View>
     </SafeAreaView>
   );

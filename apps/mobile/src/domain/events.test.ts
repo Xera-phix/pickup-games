@@ -1,4 +1,4 @@
-import { canRevealAddress, filterEvents, formatEventWindow, getCommitmentAction } from './events';
+import { canRevealAddress, countActiveFilters, filterEvents, formatEventWindow, getCommitmentAction, sortEvents } from './events';
 import type { EventFilters, GameEvent } from './models';
 
 const now = new Date('2026-08-02T16:00:00-04:00');
@@ -113,5 +113,18 @@ describe('commitment actions', () => {
       notice: "You're on the waitlist",
       operation: 'leave',
     });
+  });
+});
+
+describe('discovery ordering', () => {
+  it('sorts by time, distance, or available seats without mutating the source', () => {
+    expect(sortEvents(events, 'soonest').map((event) => event.id)).toEqual(['wingspan', 'ark-nova']);
+    expect(sortEvents(events, 'closest').map((event) => event.id)).toEqual(['wingspan', 'ark-nova']);
+    expect(sortEvents([...events].reverse(), 'openSeats').map((event) => event.id)).toEqual(['wingspan', 'ark-nova']);
+    expect(events.map((event) => event.id)).toEqual(['wingspan', 'ark-nova']);
+  });
+
+  it('counts only filters with active values', () => {
+    expect(countActiveFilters({ dateWindow: 'tonight', maxDurationMinutes: undefined, difficulty: 'Moderate' })).toBe(2);
   });
 });
